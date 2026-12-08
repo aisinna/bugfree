@@ -136,14 +136,23 @@ out.forEach((c, a) => {
   const near = [];
   out.forEach((o, b) => {
     if (a === b) return;
-    const dx = Math.max(0, o.bb[0] - c.bb[2], c.bb[0] - o.bb[2]);
-    const dy = Math.max(0, o.bb[1] - c.bb[3], c.bb[1] - o.bb[3]);
-    if (Math.hypot(dx, dy) > LIM) return;
-    let m = Infinity, pp = null, qq = null;
-    for (const p of c.pts) for (const q of o.pts) { const dd = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if (dd < m) { m = dd; pp = p; qq = q; } }
-    m = Math.sqrt(m);
-    // For short sea gaps keep the two closest coast points, so the map can draw the crossing.
-    if (m <= LIM) near.push(m > 0.5 && m <= 40 ? [b, r1(m), r1(pp[0]), r1(pp[1]), r1(qq[0]), r1(qq[1])] : [b, r1(m)]);
+    // The map wraps east-west like a globe: also measure across the date line (o shifted by ±W).
+    let best = null;
+    for (const off of [0, W, -W]) {
+      const dx = Math.max(0, o.bb[0] + off - c.bb[2], c.bb[0] - o.bb[2] - off);
+      const dy = Math.max(0, o.bb[1] - c.bb[3], c.bb[1] - o.bb[3]);
+      if (Math.hypot(dx, dy) > LIM) continue;
+      let m = Infinity, pp = null, qq = null;
+      for (const p of c.pts) for (const q of o.pts) { const dd = (p[0] - q[0] - off) ** 2 + (p[1] - q[1]) ** 2; if (dd < m) { m = dd; pp = p; qq = [q[0] + off, q[1]]; } }
+      m = Math.sqrt(m);
+      if (m <= LIM && (!best || m < best.m)) best = { m, pp, qq, off };
+    }
+    if (!best) return;
+    const { m, pp, qq, off } = best;
+    // Short sea gaps keep the two closest coast points (in c's frame) so the map can draw the crossing;
+    // entries that only exist across the date line are flagged with a trailing 1.
+    if (off) near.push([b, r1(m), r1(pp[0]), r1(pp[1]), r1(qq[0]), r1(qq[1]), 1]);
+    else near.push(m > 0.5 && m <= 40 ? [b, r1(m), r1(pp[0]), r1(pp[1]), r1(qq[0]), r1(qq[1])] : [b, r1(m)]);
   });
   near.sort((u, v) => u[1] - v[1]);
   const touching = new Set(near.filter((q) => q[1] < 0.5).map((q) => q[0]));
