@@ -72,6 +72,32 @@
   .secondary { width: 100%; margin-top: 8px; background: rgba(255,255,255,0.08); border: 1px solid var(--line); border-radius: 12px; padding: 11px; font-size: 15px; }
   .rules { margin: 16px 0 0; padding: 12px 14px; background: rgba(255,255,255,0.04); border-radius: 12px; font-size: 13px; line-height: 1.65; color: #c9d6e2; }
   .rules b { color: var(--text); }
+  .sub.small { font-size: 13px; margin: 8px 0 0; }
+  #pol { position: fixed; top: calc(env(safe-area-inset-top) + 52px); left: 10px; right: 10px; display: flex; flex-wrap: wrap;
+    gap: 6px; justify-content: flex-end; pointer-events: none; }
+  #pol > * { pointer-events: auto; }
+  #pol[hidden], #gov[hidden], .chip[hidden] { display: none; }
+  .chip { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; height: 36px; padding: 0 10px; display: flex;
+    align-items: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; backdrop-filter: blur(6px); white-space: nowrap; }
+  @media (max-width: 600px) { #polReign, .fl { display: none; } }
+  .chip.warn { color: #fecaca; border-color: rgba(239,68,68,.6); }
+  #pol .hbtn:disabled { opacity: .45; }
+  #gov { position: fixed; left: 10px; bottom: calc(env(safe-area-inset-bottom) + 12px); width: min(330px, calc(100vw - 72px));
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; backdrop-filter: blur(8px); font-size: 13px; }
+  .govHead { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; }
+  .govHead span { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .meter { height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); margin: 8px 0; overflow: hidden; }
+  .meter span { display: block; height: 100%; border-radius: 4px; transition: width .3s; }
+  #govWhy { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; color: #b8c7d4; font-size: 12px; }
+  #govWhy b { text-align: right; font-variant-numeric: tabular-nums; }
+  #govWhy .pos { color: #86efac; } #govWhy .neg { color: #fca5a5; }
+  .govBtns { display: flex; gap: 6px; margin-top: 10px; }
+  .govBtns button { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid var(--line); border-radius: 10px; padding: 8px 6px; font-size: 13px; font-weight: 600; }
+  .govBtns button:disabled { opacity: .4; }
+  .choice { display: block; width: 100%; text-align: left; margin-top: 8px; background: rgba(255,255,255,0.06); border: 1px solid var(--line);
+    border-radius: 12px; padding: 11px 14px; font-size: 15px; font-weight: 700; }
+  .choice small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .choice:disabled { opacity: .4; }
   .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 4px; }
   .stats div { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 10px; text-align: center; }
   .stats small { display: block; color: var(--muted); font-size: 12px; }
@@ -90,6 +116,22 @@
   <button class="hbtn" id="soundBtn" title="효과음 켜기/끄기" aria-label="효과음">🔊</button>
 </div>
 <div id="legend" hidden></div>
+<div id="pol" hidden>
+  <span class="chip" id="polGold">💰 0</span>
+  <span class="chip" id="polStab">안정 0%</span>
+  <span class="chip" id="polReign">통치 0:00</span>
+  <span class="chip warn" id="polRebels" hidden></span>
+  <button class="hbtn" id="taxBtn" title="세율이 높을수록 국고가 빨리 차지만 민심이 나빠집니다">세율 보통</button>
+  <button class="hbtn" id="festBtn" title="모든 나라의 안정도를 한동안 올립니다">🎉 축제</button>
+  <button class="hbtn" id="mapModeBtn" title="지도 색 바꾸기">🗺 안정도</button>
+  <button class="hbtn" id="retireBtn">은퇴</button>
+</div>
+<div id="gov" hidden>
+  <div class="govHead"><b id="govName"></b><span id="govStab"></span></div>
+  <div class="meter"><span id="govMeter"></span></div>
+  <div id="govWhy"></div>
+  <div class="govBtns"><button id="aidBtn"></button><button id="capBtn"></button></div>
+</div>
 <div id="zoom">
   <button class="hbtn" id="zin" aria-label="확대">＋</button>
   <button class="hbtn" id="zout" aria-label="축소">－</button>
@@ -109,7 +151,8 @@
     <div class="rules">
       <b>조작</b> · 내 나라를 <b>끌어서</b> 이웃 나라에 놓으면 병력이 이동합니다. 끄는 도중 다른 내 나라를 지나가면 함께 출병해요. 탭 → 탭으로도 보낼 수 있어요.<br>
       <b>규칙</b> · 국경이 닿은 나라, 또는 점선으로 이어진 바다 건너 나라만 공격할 수 있습니다. 큰 나라일수록 병력이 빨리 늘고 더 많이 모입니다.<br>
-      <b>지도</b> · 빈 곳을 끌면 이동, 두 손가락이나 휠로 확대/축소.
+      <b>지도</b> · 빈 곳을 끌면 이동, 두 손가락이나 휠로 확대/축소.<br>
+      <b>정치</b> · 승리하면 정복한 땅을 다스릴 수 있어요. 안정도가 25% 밑으로 떨어진 나라는 언제든 독립을 선언할 수 있습니다.
     </div>
   </div>
 </div>
@@ -124,14 +167,29 @@
   </div>
 </div>
 
+<div class="overlay" id="event" hidden>
+  <div class="card">
+    <h2 id="evTitle"></h2>
+    <p class="sub" id="evText"></p>
+    <div id="evChoices"></div>
+  </div>
+</div>
+
 <div class="overlay" id="end" hidden>
   <div class="card">
     <h2 id="endTitle"></h2>
     <p class="sub" id="endText"></p>
     <div class="stats" id="endStats"></div>
-    <button class="primary" id="againBtn">다시 하기</button>
-    <button class="secondary" id="endNewBtn">설정 바꾸기</button>
-    <button class="secondary" id="watchBtn">지도 계속 보기</button>
+    <div id="winChoice" hidden>
+      <button class="primary" id="polBtn">👑 정치하기</button>
+      <p class="sub small">정복한 땅을 다스립니다. 민심을 잃은 나라는 독립군이 되어 떨어져 나가요.</p>
+      <button class="secondary" id="quitBtn">끝내기</button>
+    </div>
+    <div id="endBtns">
+      <button class="primary" id="againBtn">다시 하기</button>
+      <button class="secondary" id="endNewBtn">설정 바꾸기</button>
+      <button class="secondary" id="watchBtn">지도 계속 보기</button>
+    </div>
   </div>
 </div>
 
@@ -146,6 +204,10 @@ const cv = $('map'), ctx = cv.getContext('2d');
 // ---------- constants ----------
 const COLORS = ['#3b82f6', '#ef4444', '#f59e0b', '#22c55e', '#a855f7', '#ec4899', '#14b8a6', '#a3672b'];
 const DARK = ['#1d4ed8', '#b91c1c', '#b45309', '#15803d', '#7e22ce', '#be185d', '#0f766e', '#7c4a1c'];
+const REBEL_COLORS = ['#94a3b8', '#e11d48', '#ca8a04', '#65a30d', '#7c3aed', '#0891b2', '#db2777', '#78716c'];
+const REBEL_DARK = ['#475569', '#9f1239', '#854d0e', '#3f6212', '#5b21b6', '#155e75', '#9d174d', '#44403c'];
+const col = (id) => (G && G.factions && G.factions[id] && G.factions[id].color) || COLORS[id % COLORS.length];
+const dark = (id) => (G && G.factions && G.factions[id] && G.factions[id].dark) || DARK[id % DARK.length];
 const NEUTRAL = '#d9d3bf', NEUTRAL_DARK = '#8c8571', OUTSIDE = '#5d6f7d';
 const REGIONS = [
   { id: 'world', name: '전 세계', enemies: [3, 5, 7], def: 5 },
@@ -356,6 +418,7 @@ function buildGraph(list) {
 }
 
 function newGame() {
+  resetPoliticsUi();
   const region = settings.region;
   const list = C.filter((c) => region === 'world' || c.region === region);
   wrap = region === 'world';
@@ -435,6 +498,7 @@ function arrive(g) {
   if (taken) {
     const prev = c.owner;
     c.owner = g.owner; c.troops = -c.troops;
+    if (G.politics && g.owner === 0) { c.stab = 35; c.unrest = 25; c.boost = 0; }   // freshly (re)conquered lands are restless
     if (g.owner === 0) G.captured++;
     if (prev === 0) G.lost++;
     if (g.owner === 0 && G.sel.has(c)) G.sel.delete(c);
@@ -474,6 +538,7 @@ function update(dt) {
     f.think -= dt;
     if (f.think <= 0) { f.think = G.level.think * (0.6 + Math.random() * 0.8); aiTurn(f); }
   }
+  if (G.politics) politicsTick(dt);
   checkEnd();
 }
 
@@ -530,11 +595,13 @@ function checkEnd() {
   for (const f of G.factions) {
     if (f.alive && !alive(f.id)) {
       f.alive = false;
-      if (f.id !== 0) { toast(`${f.name} 세력이 무너졌습니다!`); if (!G.factions.every((o) => o.id === 0 || !o.alive)) SFX.play.fallen(); }
+      if (f.rebel) { toast(`${f.name}을(를) 진압했습니다!`); G.politics.crushed++; SFX.play.fallen(); }
+      else if (f.id !== 0) { toast(`${f.name} 세력이 무너졌습니다!`); if (!G.factions.every((o) => o.id === 0 || !o.alive)) SFX.play.fallen(); }
     }
   }
   G.maxOwned = Math.max(G.maxOwned, G.list.filter((c) => c.owner === 0).length);
   if (G.over) return;
+  if (G.politics) { if (!G.factions[0].alive) endPolitics(false); return; }
   if (!G.factions[0].alive) finish(false);
   else if (G.factions.every((f) => f.id === 0 || !f.alive)) finish(true);
 }
@@ -556,8 +623,236 @@ function finish(win) {
     ['플레이 시간', fmtTime(G.time)], ['최대 영토', `${G.maxOwned}개국`],
     ['점령한 나라', `${G.captured}회`], ['보낸 병력', `${Math.round(G.sent)}`],
   ].map(([a, b]) => `<div><small>${a}</small><strong>${b}</strong></div>`).join('');
+  $('winChoice').hidden = !win; $('endBtns').hidden = win;
   setTimeout(() => { $('end').hidden = false; }, 700);
 }
+
+// ---------- politics: ruling the conquered world ----------
+const TAX = [{ name: '낮음', rate: 0.3, stab: 0 }, { name: '보통', rate: 0.6, stab: -10 }, { name: '높음', rate: 1.0, stab: -30 }];
+const stabColor = (v) => `hsl(${Math.max(0, Math.min(100, v)) * 1.2}, 62%, 45%)`;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function startPolitics() {
+  const me = G.factions[0];
+  const mine = G.list.filter((c) => c.owner === 0);
+  const capital = me.home.owner === 0 ? me.home : mine.sort((a, b) => b.troops - a.troops)[0];
+  G.politics = { gold: 100, income: 0, tax: 1, start: G.time, festival: 0, nextEvent: 18, rebellions: 0, crushed: 0,
+    peakGold: 100, stabSum: 0, stabT: 0, avg: 70, capital, hops: new Map(), mapMode: 'stab' };
+  // lands taken in the war still remember it, except the homeland
+  for (const c of G.list) { c.stab = 65 + Math.random() * 10; c.boost = 0; c.unrest = c === me.home ? 0 : 10; }
+  computeHops();
+  G.over = false; G.sel.clear(); phase = 'play';
+  $('legend').hidden = true; $('pol').hidden = false;
+  updatePolButtons();
+  SFX.play.start();
+  toast('👑 통치를 시작합니다. 민심을 지켜 분열을 막으세요!');
+  updatePolitics();
+}
+function resetPoliticsUi() {
+  $('pol').hidden = true; $('gov').hidden = true; $('event').hidden = true;
+}
+function computeHops() {
+  const P = G.politics, d = new Map([[P.capital, 0]]), q = [P.capital];
+  while (q.length) { const u = q.shift(); for (const v of u.adj) if (!d.has(v)) { d.set(v, d.get(u) + 1); q.push(v); } }
+  P.hops = d;
+}
+function overExtension() {
+  const n = G.list.filter((c) => c.owner === 0).length;
+  return Math.min(15, Math.max(0, (n - 5) * 0.12));
+}
+// The stability a country drifts toward, with the reasons (shown in the country panel).
+function stabTarget(c, over) {
+  const P = G.politics;
+  const parts = [
+    ['기본 민심', 70],
+    ['세금', TAX[P.tax].stab],
+    ['수도와의 거리', -Math.min(30, (P.hops.get(c) ?? 10) * 3)],
+    ['나라 크기', -(c.tier - 1) * 3],
+    ['주둔군', Math.min(12, c.troops / CAP[c.tier] * 12)],
+    ['영토 과확장', -over],
+    ['원조', c.boost],
+    ['정복 후유증', -c.unrest],
+    ['축제', P.festival],
+    ['수도', P.capital === c ? 20 : 0],
+  ].filter((p) => Math.abs(p[1]) >= 0.5);
+  return { total: parts.reduce((a, p) => a + p[1], 0), parts };
+}
+
+function politicsTick(dt) {
+  const P = G.politics;
+  const mine = G.list.filter((c) => c.owner === 0);
+  const over = overExtension();
+  let income = 0, sum = 0;
+  const falling = [];
+  P.festival = Math.max(0, P.festival - dt * 0.25);
+  for (const c of mine) {
+    c.boost = Math.max(0, c.boost - dt * 0.5);
+    c.unrest = Math.max(0, c.unrest - dt * 0.4);
+    const T = stabTarget(c, over).total;
+    c.stab = clamp(c.stab + (T - c.stab) * Math.min(1, dt * 0.04) + (Math.random() - 0.5) * dt * 3, -1, 100);
+    income += c.tier * TAX[P.tax].rate * 0.08 * Math.max(0, c.stab) / 100;
+    sum += c.stab;
+    // below 25% unrest can boil over at any moment; at 0 it always does
+    const risk = c.stab < 25 ? ((25 - c.stab) / 25) ** 2 * 0.05 : 0;
+    if (c.stab <= 0 || Math.random() < risk * dt) falling.push(c);
+  }
+  P.income = income;
+  P.gold += income * dt;
+  P.peakGold = Math.max(P.peakGold, P.gold);
+  P.avg = mine.length ? sum / mine.length : 0;
+  P.stabSum += P.avg * dt; P.stabT += dt;
+  for (const c of falling) if (c.owner === 0) rebel(c);
+  P.nextEvent -= dt;
+  if (P.nextEvent <= 0 && mine.length) { P.nextEvent = 25 + Math.random() * 20; fireEvent(mine); }
+}
+
+function rebel(c) {
+  const P = G.politics;
+  const id = G.factions.length, k = P.rebellions++;
+  const f = { id, name: `${c.name} 독립군`, home: c, alive: true, rebel: true, think: 2 + Math.random() * 2,
+    color: REBEL_COLORS[k % REBEL_COLORS.length], dark: REBEL_DARK[k % REBEL_DARK.length] };
+  G.factions.push(f);
+  const joined = [c];
+  c.owner = id; c.troops = Math.max(c.troops, 8 + c.tier * 6); c.stab = 50;
+  // unrest spreads to restless neighbours
+  for (const o of c.adj) if (o.owner === 0 && o.stab < 25) { o.owner = id; o.stab = 50; joined.push(o); }
+  for (const j of joined) { G.sel.delete(j); j.flash = 1; }
+  SFX.play.lost();
+  toast(`⚠️ ${c.name}${joined.length > 1 ? ` 외 ${joined.length - 1}개국` : ''}이(가) 독립을 선언했습니다!`);
+  if (joined.includes(P.capital)) {
+    const rest = G.list.filter((o) => o.owner === 0).sort((a, b) => b.troops - a.troops);
+    if (rest.length) { P.capital = rest[0]; computeHops(); toast(`수도가 ${P.capital.name}(으)로 옮겨졌습니다`); }
+  }
+}
+
+function endPolitics(retired) {
+  const P = G.politics;
+  G.over = true; phase = 'over';
+  G.sel.clear(); G.drag = null;
+  $('gov').hidden = true;
+  retired ? SFX.play.win() : SFX.play.lose();
+  const reign = G.time - P.start;
+  const avg = P.stabT ? Math.round(P.stabSum / P.stabT) : 0;
+  const owned = G.list.filter((c) => c.owner === 0).length;
+  $('endTitle').textContent = retired ? '👑 명예로운 은퇴' : '💀 정권 붕괴';
+  const grade = avg >= 75 ? '태평성대를 이끈 성군' : avg >= 55 ? '무난한 통치자' : avg >= 35 ? '불안한 시대의 통치자' : '폭군';
+  $('endText').textContent = retired
+    ? `${fmtTime(reign)} 동안 ${owned}개국을 다스렸습니다. 역사는 당신을 「${grade}」(으)로 기억할 것입니다.`
+    : '연이은 반란 끝에 마지막 영토마저 잃었습니다.';
+  $('endStats').innerHTML = [
+    ['통치 기간', fmtTime(reign)], ['평균 안정도', `${avg}%`],
+    ['반란', `${P.rebellions}회`], ['진압', `${P.crushed}회`],
+    ['남은 영토', `${owned}개국`], ['최대 국고', `${Math.floor(P.peakGold)}`],
+  ].map(([a, b]) => `<div><small>${a}</small><strong>${b}</strong></div>`).join('');
+  $('winChoice').hidden = true; $('endBtns').hidden = false;
+  setTimeout(() => { $('end').hidden = false; }, retired ? 200 : 700);
+}
+
+// --- random events: each offers choices that trade gold, troops and goodwill ---
+function fireEvent(mine) {
+  const P = G.politics;
+  const byStab = mine.slice().sort((a, b) => a.stab - b.stab);
+  const c = byStab[Math.floor(Math.random() * Math.max(1, Math.ceil(byStab.length * 0.3)))];
+  const near = c.adj.filter((o) => o.owner === 0);
+  const t = c.tier;
+  const pool = [
+    () => ({ title: `✊ ${c.name}에서 시위`, text: `${c.name} 주민들이 거리로 나왔습니다. 세금과 통치 방식에 불만이 큽니다.`, choices: [
+      { label: '군대로 해산', desc: '병력 절반 소모 · 안정도 +15 · 이웃 나라 -5', act: () => { c.troops *= 0.5; c.stab += 15; near.forEach((o) => { o.stab -= 5; }); } },
+      { label: '요구를 들어준다', desc: `💰 ${30 * t} · 안정도 +25`, cost: 30 * t, act: () => { c.stab += 25; } },
+      { label: '무시한다', desc: '안정도 -15', act: () => { c.stab -= 15; } },
+    ] }),
+    () => ({ title: `🌾 ${c.name}에 흉년`, text: '가뭄으로 수확이 크게 줄었습니다. 굶주린 민심이 흔들립니다.', choices: [
+      { label: '식량을 보낸다', desc: `💰 ${20 * t} · 안정도 +10, 원조 효과 +15`, cost: 20 * t, act: () => { c.stab += 10; c.boost = Math.min(40, c.boost + 15); } },
+      { label: '이웃 나라에서 거둔다', desc: `안정도 +5 · 이웃 ${near.length}개국 -6`, act: () => { c.stab += 5; near.forEach((o) => { o.stab -= 6; }); } },
+      { label: '버틴다', desc: '안정도 -20', act: () => { c.stab -= 20; } },
+    ] }),
+    () => ({ title: `🏴 ${c.name}의 독립 여론`, text: `${c.name}에서 “우리 손으로 다스리자”는 목소리가 커지고 있습니다.`, choices: [
+      { label: '자치권을 약속한다', desc: '안정도 +35 · 병력 절반 해산', act: () => { c.stab += 35; c.troops *= 0.5; } },
+      { label: '지도자를 체포한다', desc: '안정도 +10 · 모든 영토 -3 (공포)', act: () => { c.stab += 10; mine.forEach((o) => { if (o !== c) o.stab -= 3; }); } },
+      { label: '지켜본다', desc: '안정도 -25', act: () => { c.stab -= 25; } },
+    ] }),
+    () => ({ title: `🎩 ${c.name}의 지방 귀족`, text: '지방 귀족들이 특권을 요구하며 협력을 미루고 있습니다.', choices: [
+      { label: '특권을 준다', desc: `💰 ${40 * t} · 안정도 +20`, cost: 40 * t, act: () => { c.stab += 20; } },
+      { label: '재산을 몰수한다', desc: `💰 +${25 * t} · 안정도 -12`, act: () => { P.gold += 25 * t; c.stab -= 12; } },
+    ] }),
+    () => { const g = Math.round(15 + mine.length * 1.5); return { title: '✨ 풍년과 번영', text: '온 나라에 풍년이 들어 백성들의 얼굴이 밝습니다.', choices: [
+      { label: '국고에 넣는다', desc: `💰 +${g}`, act: () => { P.gold += g; } },
+      { label: '백성과 나눈다', desc: '모든 영토 안정도 +6', act: () => { mine.forEach((o) => { o.stab += 6; }); } },
+    ] }; },
+  ];
+  // independence talk only where it fits; prosperity is rarer when things are tense
+  let pick = Math.floor(Math.random() * pool.length);
+  if (pick === 2 && c.stab > 50) pick = 0;
+  if (pick === 4 && P.avg < 40 && Math.random() < 0.5) pick = 1;
+  const ev = pool[pick]();
+  c.flash = 1;
+  phase = 'event';
+  $('evTitle').textContent = ev.title;
+  $('evText').textContent = ev.text;
+  const box = $('evChoices'); box.innerHTML = '';
+  for (const ch of ev.choices) {
+    const b = document.createElement('button');
+    b.className = 'choice';
+    b.innerHTML = `${ch.label}<small>${ch.desc}</small>`;
+    b.disabled = !!ch.cost && P.gold < ch.cost;
+    b.onclick = () => {
+      if (ch.cost) P.gold -= ch.cost;
+      ch.act();
+      for (const o of G.list) if (o.owner === 0) o.stab = clamp(o.stab, 1, 100);
+      $('event').hidden = true; phase = 'play';
+    };
+    box.appendChild(b);
+  }
+  SFX.play.select();
+  $('event').hidden = false;
+}
+
+function festCost() { return Math.round(80 + 2 * G.list.filter((c) => c.owner === 0).length); }
+function updatePolButtons() {
+  const P = G.politics;
+  $('taxBtn').textContent = `세율 ${TAX[P.tax].name}`;
+  $('festBtn').innerHTML = `🎉<span class="fl"> 축제</span> 💰${festCost()}`;
+  $('festBtn').disabled = P.gold < festCost() || P.festival > 1;
+  $('mapModeBtn').innerHTML = `🗺<span class="fl"> ${P.mapMode === 'stab' ? '안정도' : '세력'}</span>`;
+}
+function updatePolitics() {
+  const P = G.politics;
+  $('polGold').innerHTML = `💰 ${Math.floor(P.gold)}<span class="fl">&nbsp;(+${P.income.toFixed(1)}/초)</span>`;
+  $('polStab').innerHTML = `안정 <span style="color:${stabColor(P.avg)};margin-left:4px">${Math.round(P.avg)}%</span>`;
+  $('polReign').textContent = `통치 ${fmtTime(G.time - P.start)}`;
+  const rebels = G.factions.filter((f) => f.rebel && f.alive).length;
+  $('polRebels').hidden = !rebels; $('polRebels').textContent = `⚔ 독립군 ${rebels}`;
+  updatePolButtons();
+  // country panel for the selected own country
+  const c = G.sel.size === 1 ? [...G.sel][0] : null;
+  if (!c || c.owner !== 0 || phase !== 'play') { $('gov').hidden = true; return; }
+  const { total, parts } = stabTarget(c, overExtension());
+  $('gov').hidden = false;
+  $('govName').textContent = c.name + (P.capital === c ? ' 👑' : '');
+  $('govStab').textContent = `안정도 ${Math.round(c.stab)}% → ${Math.round(clamp(total, 0, 100))}`;
+  $('govStab').style.color = stabColor(c.stab);
+  $('govMeter').style.width = clamp(c.stab, 0, 100) + '%'; $('govMeter').style.background = stabColor(c.stab);
+  $('govWhy').innerHTML = parts.map(([k, v]) => `<span>${k}</span><b class="${v > 0 ? 'pos' : 'neg'}">${v > 0 ? '+' : ''}${Math.round(v)}</b>`).join('');
+  const aid = 15 * c.tier + 5;
+  $('aidBtn').textContent = `🎁 원조 💰${aid}`; $('aidBtn').disabled = P.gold < aid || c.boost > 35;
+  $('aidBtn').onclick = () => { if (P.gold < aid) return; P.gold -= aid; c.boost = Math.min(40, c.boost + 25); SFX.play.capture(); toast(`${c.name}에 원조를 보냈습니다`); };
+  $('capBtn').textContent = P.capital === c ? '👑 현재 수도' : '🏛 수도 이전 💰150';
+  $('capBtn').disabled = P.capital === c || P.gold < 150;
+  $('capBtn').onclick = () => {
+    if (P.capital === c || P.gold < 150) return;
+    P.gold -= 150; P.capital.stab -= 10; P.capital = c; computeHops();
+    SFX.play.start(); toast(`수도를 ${c.name}(으)로 옮겼습니다`);
+  };
+}
+$('taxBtn').onclick = () => { const P = G.politics; P.tax = (P.tax + 1) % TAX.length; updatePolButtons(); toast(`세율 ${TAX[P.tax].name}: 민심 ${TAX[P.tax].stab || '±0'}, 세수 ×${TAX[P.tax].rate}`); };
+$('festBtn').onclick = () => {
+  const P = G.politics, cost = festCost();
+  if (P.gold < cost) return;
+  P.gold -= cost; P.festival = 15; SFX.play.fallen(); toast('🎉 온 나라가 축제를 즐깁니다 (안정도 +15, 서서히 줄어듦)');
+  updatePolButtons();
+};
+$('mapModeBtn').onclick = () => { const P = G.politics; P.mapMode = P.mapMode === 'stab' ? 'faction' : 'stab'; updatePolButtons(); };
+$('retireBtn').onclick = () => { if (phase === 'play' && G.politics) endPolitics(true); };
 
 // ---------- view ----------
 function resize() {
@@ -751,6 +1046,8 @@ function showHud(on) {
 let toastTimer = 0;
 function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  // keep messages clear of the politics bar
+  t.style.top = $('pol').hidden ? '' : ($('pol').getBoundingClientRect().bottom + 8) + 'px';
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -762,11 +1059,12 @@ function updateHud() {
   for (const c of G.list) { if (c.owner < 0) neutral++; else { counts[c.owner].n++; counts[c.owner].t += c.troops; } }
   for (const g of G.groups) counts[g.owner].t += g.n;
   const total = G.list.length;
-  $('bar').innerHTML = counts.map((o) => `<span style="width:${o.n / total * 100}%;background:${COLORS[o.f.id]}"></span>`).join('') +
+  $('bar').innerHTML = counts.map((o) => `<span style="width:${o.n / total * 100}%;background:${col(o.f.id)}"></span>`).join('') +
     `<span style="width:${neutral / total * 100}%;background:rgba(217,211,191,.35)"></span>`;
   $('legend').innerHTML = counts.map((o) =>
-    `<div class="row${o.f.alive ? '' : ' dead'}"><i style="background:${COLORS[o.f.id]}"></i><span class="nm">${o.f.id === 0 ? '나 (' + o.f.home.name + ')' : o.f.name}</span><b>${o.n}국 · ${Math.round(o.t)}</b></div>`).join('');
+    `<div class="row${o.f.alive ? '' : ' dead'}"><i style="background:${col(o.f.id)}"></i><span class="nm">${o.f.id === 0 ? '나 (' + o.f.home.name + ')' : o.f.name}</span><b>${o.n}국 · ${Math.round(o.t)}</b></div>`).join('');
   $('clock').textContent = fmtTime(G.time);
+  if (G.politics) updatePolitics();
 }
 
 if (window.innerWidth < 600) $('legend').classList.add('mini');
@@ -801,6 +1099,8 @@ $('newBtn').onclick = () => { $('menu').hidden = true; openSetup(); };
 $('againBtn').onclick = () => { $('end').hidden = true; newGame(); };
 $('endNewBtn').onclick = () => { $('end').hidden = true; openSetup(); };
 $('watchBtn').onclick = () => { $('end').hidden = true; };
+$('quitBtn').onclick = () => { $('winChoice').hidden = true; $('endBtns').hidden = false; };
+$('polBtn').onclick = () => { $('end').hidden = true; startPolitics(); };
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (phase === 'play') $('menuBtn').onclick(); else if (phase === 'paused') $('resumeBtn').onclick(); }
   if (e.key === ' ' && phase === 'play') { e.preventDefault(); $('ratio').onclick(); }
@@ -833,6 +1133,7 @@ function previewRegion() {
   const keep = G; G = { list }; fitView(); G = keep;
 }
 function openSetup() {
+  resetPoliticsUi();
   phase = 'setup'; G = null; showHud(false); $('hint').hidden = true;
   renderSetup(); previewRegion();
   $('setup').hidden = false;
@@ -862,7 +1163,8 @@ function draw(now) {
     let fill;
     if (!c.active) fill = OUTSIDE;
     else if (c.owner < 0) fill = NEUTRAL;
-    else fill = COLORS[c.owner];
+    else if (c.owner === 0 && G.politics && G.politics.mapMode === 'stab') fill = stabColor(c.stab);
+    else fill = col(c.owner);
     ctx.fillStyle = fill;
     ctx.fill(c.path);
     if (c.active && c.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${c.flash * 0.45})`; ctx.fill(c.path); }
@@ -931,7 +1233,7 @@ function draw(now) {
     for (const off of offs) {
     const x = sx(g.from.x + gdx * t + off);
     if (!onScreen(x, y)) continue;
-    ctx.fillStyle = COLORS[g.owner]; ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 1;
+    ctx.fillStyle = col(g.owner); ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 1;
     for (let k = 0; k < dots; k++) {
       const a = g.seed + k * 2.4, rr = k === 0 ? 0 : 3 + (k % 3) * 2.2;
       const ox = Math.cos(a) * rr - Math.cos(ang) * k * 1.2, oy = Math.sin(a) * rr - Math.sin(ang) * k * 1.2;
@@ -950,10 +1252,15 @@ function draw(now) {
     const r = badgeR(c);
     const isHome = G.factions.some((f) => f.home === c && f.alive && c.owner === f.id);
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = c.owner < 0 ? NEUTRAL_DARK : DARK[c.owner]; ctx.fill();
+    ctx.fillStyle = c.owner < 0 ? NEUTRAL_DARK : dark(c.owner); ctx.fill();
     ctx.lineWidth = G.sel.has(c) ? 3 : 1.5; ctx.strokeStyle = G.sel.has(c) ? '#fff' : 'rgba(255,255,255,0.75)'; ctx.stroke();
     if (c.owner >= 0 && c.troops >= CAP[c.tier] - 0.5) {
       ctx.beginPath(); ctx.arc(x, y, r + 2.5, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    if (G.politics && c.owner === 0) {
+      ctx.beginPath(); ctx.arc(x, y, r + 3, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, c.stab) / 100);
+      ctx.strokeStyle = stabColor(c.stab); ctx.lineWidth = 3; ctx.stroke();
+      if (c.stab < 25 && Math.floor(now / 400) % 2) { ctx.font = `700 ${Math.round(r)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fde047'; ctx.fillText('⚠', x - r * 1.1, y - r * 1.1); }
     }
     if (r >= 6.5) {
       ctx.font = `700 ${Math.round(r * 0.95)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -966,6 +1273,7 @@ function draw(now) {
     const r = badgeR(hover);
     const lines = [hover.name, hover.owner < 0 ? '중립' : hover.owner === 0 ? '내 영토' : G.factions[hover.owner].name + ' 세력',
       `생산 ${PROD[hover.tier]}/초 · 최대 ${CAP[hover.tier]}`];
+    if (G.politics && hover.owner === 0) lines.push(`안정도 ${Math.round(hover.stab)}%${G.politics.capital === hover ? ' · 수도' : ''}`);
     tooltip(nearCopy(hover.x, mouse.x), sy(hover.y) - r - 10, lines);
   }
 }
