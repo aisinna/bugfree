@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>지구 정복</title>
+<style>
+  :root {
+    --bg: #0d2236; --panel: rgba(12, 24, 38, 0.86); --line: rgba(255,255,255,0.12);
+    --text: #eef3f7; --muted: #9fb2c3; --accent: #3b82f6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  #hud { position: fixed; top: 0; left: 0; right: 0; padding: calc(env(safe-area-inset-top) + 8px) 10px 8px;
+    display: flex; gap: 8px; align-items: center; pointer-events: none; }
+  #hud > * { pointer-events: auto; }
+  #bar { flex: 1; height: 14px; border-radius: 7px; overflow: hidden; display: flex; background: rgba(255,255,255,0.08);
+    box-shadow: inset 0 0 0 1px var(--line); }
+  #bar span { height: 100%; transition: width .4s; }
+  .hbtn { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; height: 36px; min-width: 36px;
+    padding: 0 10px; font-size: 14px; font-weight: 600; backdrop-filter: blur(6px); }
+  .hbtn:active { transform: scale(.96); }
+  #ratio { min-width: 64px; }
+  #clock { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); min-width: 42px; text-align: right; }
+
+  #legend { position: fixed; left: 10px; top: calc(env(safe-area-inset-top) + 52px); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; font-size: 12px; line-height: 1.6;
+    backdrop-filter: blur(6px); cursor: pointer; }
+  #legend.mini .nm { display: none; }
+  #legend.mini { padding: 4px 7px; font-size: 11px; }
+  #legend .row { display: flex; align-items: center; gap: 6px; }
+  #legend .row.dead { opacity: .35; text-decoration: line-through; }
+  #legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  #legend b { margin-left: auto; padding-left: 8px; font-variant-numeric: tabular-nums; }
+
+  #zoom { position: fixed; right: 10px; bottom: calc(env(safe-area-inset-bottom) + 12px); display: flex; flex-direction: column; gap: 6px; }
+  #zoom .hbtn { width: 40px; height: 40px; font-size: 18px; padding: 0; }
+
+  #hint { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 16px); transform: translateX(-50%);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 8px 8px 16px; min-height: 40px; font-size: 14px;
+    display: flex; align-items: center; gap: 8px; white-space: nowrap; backdrop-filter: blur(6px); max-width: calc(100vw - 72px); }
+  #hint[hidden] { display: none; }
+  #hint span { overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+  #hint button { background: var(--accent); border: 0; border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: 14px; flex: none; }
+  @media (max-width: 420px) { #hint span { display: none; } }
+  #toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 60px); transform: translateX(-50%);
+    background: rgba(0,0,0,.72); border-radius: 999px; padding: 8px 16px; font-size: 14px; pointer-events: none;
+    opacity: 0; transition: opacity .25s; white-space: nowrap; }
+  #toast.show { opacity: 1; }
+
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(5, 14, 24, 0.55); backdrop-filter: blur(3px); }
+  .overlay[hidden] { display: none; }
+  .card { background: #13283d; border: 1px solid var(--line); border-radius: 18px; padding: 22px 20px 18px; width: 100%; max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.45); max-height: calc(100vh - 32px); overflow: auto; }
+  .card h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.5px; }
+  .card h2 { margin: 0 0 6px; font-size: 24px; }
+  .card p.sub { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .field { margin: 14px 0 0; }
+  .field > label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { flex: 1 1 auto; background: rgba(255,255,255,0.06); border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 10px; font-size: 14px; }
+  .seg button.on { background: var(--accent); border-color: var(--accent); font-weight: 700; }
+  .primary { width: 100%; margin-top: 20px; background: var(--accent); border: 0; border-radius: 12px; padding: 13px; font-size: 17px; font-weight: 700; }
+  .secondary { width: 100%; margin-top: 8px; background: rgba(255,255,255,0.08); border: 1px solid var(--line); border-radius: 12px; padding: 11px; font-size: 15px; }
+  .rules { margin: 16px 0 0; padding: 12px 14px; background: rgba(255,255,255,0.04); border-radius: 12px; font-size: 13px; line-height: 1.65; color: #c9d6e2; }
+  .rules b { color: var(--text); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 4px; }
+  .stats div { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 10px; text-align: center; }
+  .stats small { display: block; color: var(--muted); font-size: 12px; }
+  .stats strong { font-size: 20px; }
+</style>
+</head>
+<body>
+<canvas id="map"></canvas>
+
+<div id="hud" hidden>
+  <button class="hbtn" id="menuBtn" aria-label="메뉴">☰</button>
+  <div id="bar"></div>
+  <span id="clock">0:00</span>
+  <button class="hbtn" id="ratio" title="한 번에 보낼 병력 비율">50%</button>
+  <button class="hbtn" id="speedBtn" title="게임 속도">1×</button>
+</div>
+<div id="legend" hidden></div>
+<div id="zoom">
+  <button class="hbtn" id="zin" aria-label="확대">＋</button>
+  <button class="hbtn" id="zout" aria-label="축소">－</button>
+  <button class="hbtn" id="zfit" aria-label="전체 보기">⤢</button>
+</div>
+<div id="hint" hidden></div>
+<div id="toast"></div>
+
+<div class="overlay" id="setup">
+  <div class="card">
+    <h1>🌍 지구 정복</h1>
+    <p class="sub">내 나라에서 병력을 보내 이웃 나라를 하나씩 점령하세요. 모든 적 세력을 무너뜨리면 승리합니다.</p>
+    <div class="field"><label>전장</label><div class="seg" id="optRegion"></div></div>
+    <div class="field"><label>적 세력 수</label><div class="seg" id="optEnemies"></div></div>
+    <div class="field"><label>난이도</label><div class="seg" id="optLevel"></div></div>
+    <button class="primary" id="startBtn">출정하기</button>
+    <div class="rules">
+      <b>조작</b> · 내 나라를 <b>끌어서</b> 이웃 나라에 놓으면 병력이 이동합니다. 끄는 도중 다른 내 나라를 지나가면 함께 출병해요. 탭 → 탭으로도 보낼 수 있어요.<br>
+      <b>규칙</b> · 국경이 닿은 나라, 또는 점선으로 이어진 바다 건너 나라만 공격할 수 있습니다. 큰 나라일수록 병력이 빨리 늘고 더 많이 모입니다.<br>
+      <b>지도</b> · 빈 곳을 끌면 이동, 두 손가락이나 휠로 확대/축소.
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="menu" hidden>
+  <div class="card">
+    <h2>일시 정지</h2>
+    <p class="sub" id="menuInfo"></p>
+    <button class="primary" id="resumeBtn">계속하기</button>
+    <button class="secondary" id="restartBtn">같은 설정으로 다시 시작</button>
+    <button class="secondary" id="newBtn">설정 바꾸기</button>
+  </div>
+</div>
+
+<div class="overlay" id="end" hidden>
+  <div class="card">
+    <h2 id="endTitle"></h2>
+    <p class="sub" id="endText"></p>
+    <div class="stats" id="endStats"></div>
+    <button class="primary" id="againBtn">다시 하기</button>
+    <button class="secondary" id="endNewBtn">설정 바꾸기</button>
+    <button class="secondary" id="watchBtn">지도 계속 보기</button>
+  </div>
+</div>
+
+<script src="map-data.js"></script>
+<script>
+'use strict';
+(() => {
+const MAP = window.MAP_DATA;
+const $ = (id) => document.getElementById(id);
+const cv = $('map'), ctx = cv.getContext('2d');
+
+// ---------- constants ----------
+const COLORS = ['#3b82f6', '#ef4444', '#f59e0b', '#22c55e', '#a855f7', '#ec4899', '#14b8a6', '#a3672b'];
+const DARK = ['#1d4ed8', '#b91c1c', '#b45309', '#15803d', '#7e22ce', '#be185d', '#0f766e', '#7c4a1c'];
+const NEUTRAL = '#d9d3bf', NEUTRAL_DARK = '#8c8571', OUTSIDE = '#5d6f7d';
+const REGIONS = [
+  { id: 'world', name: '전 세계', enemies: [3, 5, 7], def: 5 },
+  { id: 'asia', name: '아시아', enemies: [2, 3, 5], def: 3 },
+  { id: 'europe', name: '유럽', enemies: [2, 3, 5], def: 3 },
+  { id: 'africa', name: '아프리카', enemies: [2, 3, 5], def: 3 },
+  { id: 'americas', name: '아메리카', enemies: [1, 2, 3], def: 2 },
+  { id: 'oceania', name: '오세아니아', enemies: [1, 2], def: 1 },
+];
+const LEVELS = [
+  { id: 'easy', name: '쉬움', think: 3.2, prod: 0.85, greed: 0.6 },
+  { id: 'normal', name: '보통', think: 2.0, prod: 1.0, greed: 0.85 },
+  { id: 'hard', name: '어려움', think: 1.1, prod: 1.15, greed: 1 },
+];
+const PROD = [0, 0.55, 0.75, 1.0, 1.35];   // troops per second by tier
+const CAP = [0, 30, 45, 65, 90];
+const SEA_LINK = 16;                       // sea gap (map units) still counted as adjacent
+
+// ---------- country data ----------
+const C = MAP.countries.map((c, i) => {
+  const p = new Path2D(c.d);
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const nums = c.d.match(/-?\d+(\.\d+)?/g).map(Number);
+  for (let k = 0; k < nums.length; k += 2) { const x = nums[k], y = nums[k + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return { i, code: c.code, name: c.name, path: p, x: c.x, y: c.y, tier: c.tier, region: c.region, land: c.land, near: c.near,
+    bb: [x0, y0, x1, y1], active: false, owner: -1, troops: 0, adj: [], sea: [], flash: 0 };
+});
+
+// ---------- settings ----------
+const saved = (() => { try { return JSON.parse(localStorage.getItem('conquest.settings') || '{}'); } catch (e) { return {}; } })();
+const settings = { region: saved.region || 'world', enemies: saved.enemies || 5, level: saved.level || 'normal', ratio: saved.ratio || 0.5 };
+const saveSettings = () => { try { localStorage.setItem('conquest.settings', JSON.stringify(settings)); } catch (e) {} };
+
+// ---------- game state ----------
+let G = null;          // current game
+let phase = 'setup';   // setup | pick | play | over
+let speed = 1;
+const view = { s: 1, x: 0, y: 0, min: 0.5, max: 40 };
+let W = 0, H = 0, DPR = 1;
+
+function buildGraph(list) {
+  const set = new Set(list.map((c) => c.i));
+  list.forEach((c) => { c.adj = []; });
+  const lines = [];
+  const link = (a, b, sea) => {
+    if (a === b || a.adj.includes(b)) return;
+    a.adj.push(b); b.adj.push(a);
+    if (sea) {
+      const q = a.near.find((n) => n[0] === b.i);
+      lines.push(q && q.length > 2 ? { a, b, x0: q[2], y0: q[3], x1: q[4], y1: q[5] } : { a, b, x0: a.x, y0: a.y, x1: b.x, y1: b.y });
+    }
+  };
+  for (const c of list) {
+    for (const n of c.land) if (set.has(n)) link(c, C[n], false);
+    for (const [n, d] of c.near) if (set.has(n) && d <= SEA_LINK && !c.land.includes(n)) link(c, C[n], true);
+  }
+  // Connect separate islands/continents through their closest crossing.
+  for (;;) {
+    const comp = new Map(); let k = 0;
+    for (const c of list) {
+      if (comp.has(c)) continue;
+      const st = [c]; comp.set(c, k);
+      while (st.length) { const u = st.pop(); for (const v of u.adj) if (!comp.has(v)) { comp.set(v, k); st.push(v); } }
+      k++;
+    }
+    if (k <= 1) break;
+    let best = null;
+    for (const c of list) {
+      if (comp.get(c) !== 0) continue;
+      for (const o of list) {
+        if (comp.get(o) === 0) continue;
+        const nd = c.near.find((q) => q[0] === o.i);
+        const d = nd ? nd[1] : Math.hypot(c.x - o.x, c.y - o.y) * 1.5;
+        if (!best || d < best.d) best = { a: c, b: o, d };
+      }
+    }
+    link(best.a, best.b, true);
+  }
+  return lines;
+}
+
+function newGame() {
+  const region = settings.region;
+  const list = C.filter((c) => region === 'world' || c.region === region);
+  C.forEach((c) => { c.active = false; c.owner = -1; c.troops = 0; c.flash = 0; });
+  list.forEach((c) => { c.active = true; c.troops = Math.round(3 + c.tier * 4 + Math.random() * 5); });
+  const seaLines = buildGraph(list);
+  const level = LEVELS.find((l) => l.id === settings.level);
+  const enemies = Math.min(settings.enemies, Math.max(1, Math.floor(list.length / 3)));
+  G = { list, seaLines, level, enemies, factions: [], groups: [], time: 0, sel: new Set(), drag: null, captured: 0, lost: 0, sent: 0, maxOwned: 1, over: false };
+  phase = 'pick';
+  fitView();
+  showHud(false);
+  $('hint').hidden = false;
+  $('hint').innerHTML = '시작할 나라를 고르세요';
+}
+
+function pickCountry(c) {
+  G.pick = c || null;
+  hover = c || null;
+  if (!c) { $('hint').innerHTML = '시작할 나라를 고르세요'; return; }
+  const tierName = ['', '작은 나라', '중간 나라', '큰 나라', '대국'][c.tier];
+  $('hint').innerHTML = `<b>${c.name}</b> <span style="color:#9fb2c3">${tierName} · 생산 ${PROD[c.tier]}/초</span> <button id="goBtn">여기서 시작</button>`;
+  $('goBtn').onclick = () => startFrom(c);
+}
+
+function startFrom(home) {
+  const list = G.list;
+  G.factions = [{ id: 0, name: '나', home, alive: true, think: 0 }];
+  home.owner = 0; home.troops = 25;
+  // Spread enemy capitals: maximise hop distance from every existing capital.
+  const hops = (src) => { const d = new Map([[src, 0]]); const q = [src]; while (q.length) { const u = q.shift(); for (const v of u.adj) if (!d.has(v)) { d.set(v, d.get(u) + 1); q.push(v); } } return d; };
+  const dists = [hops(home)];
+  for (let k = 1; k <= G.enemies; k++) {
+    let cand = list.filter((c) => c.owner === -1 && c.tier >= 2);
+    if (cand.length < 3) cand = list.filter((c) => c.owner === -1);
+    let best = null, bs = -1;
+    for (const c of cand) {
+      const m = Math.min(...dists.map((d) => d.get(c) ?? 99));
+      const s = m + Math.random() * 1.5 + c.tier * 0.15;
+      if (s > bs) { bs = s; best = c; }
+    }
+    best.owner = k; best.troops = 25;
+    dists.push(hops(best));
+    G.factions.push({ id: k, name: best.name, home: best, alive: true, think: 1 + Math.random() * G.level.think });
+  }
+  G.startOwned = 1;
+  phase = 'play';
+  $('hint').hidden = true;
+  showHud(true);
+  focusOn(home);
+  toast(`${home.name}에서 정복을 시작합니다!`);
+}
+
+// ---------- mechanics ----------
+function send(src, dst, ratio) {
+  if (src === dst || src.owner < 0 || !src.adj.includes(dst)) return false;
+  const n = Math.floor(src.troops * ratio);
+  if (n < 1) return false;
+  src.troops -= n;
+  const len = Math.hypot(dst.x - src.x, dst.y - src.y);
+  const dur = Math.max(0.9, Math.min(6, len / 32));
+  G.groups.push({ from: src, to: dst, owner: src.owner, n, t: 0, dur, seed: Math.random() * 1000 });
+  if (src.owner === 0) G.sent += n;
+  return true;
+}
+
+function arrive(g) {
+  const c = g.to;
+  if (c.owner === g.owner) { c.troops += g.n; return; }
+  c.troops -= g.n;
+  c.flash = 1;
+  if (c.troops < 0) {
+    const prev = c.owner;
+    c.owner = g.owner; c.troops = -c.troops;
+    if (g.owner === 0) G.captured++;
+    if (prev === 0) G.lost++;
+    if (g.owner === 0 && G.sel.has(c)) G.sel.delete(c);
+    if (prev === 0) G.sel.delete(c);
+  }
+}
+
+function update(dt) {
+  G.time += dt;
+  for (const c of G.list) {
+    if (c.flash > 0) c.flash = Math.max(0, c.flash - dt * 2.5);
+    if (c.owner < 0) continue;
+    const cap = CAP[c.tier];
+    const rate = PROD[c.tier] * (c.owner === 0 ? 1 : G.level.prod);
+    if (c.troops < cap) c.troops = Math.min(cap, c.troops + rate * dt);
+    else c.troops = Math.max(cap, c.troops - (c.troops - cap) * 0.05 * dt);  // over-cap slowly drains
+  }
+  // movement + head-on clashes on the same route
+  for (const g of G.groups) g.t += dt / g.dur;
+  for (let a = 0; a < G.groups.length; a++) {
+    const A = G.groups[a]; if (A.n <= 0) continue;
+    for (let b = a + 1; b < G.groups.length; b++) {
+      const B = G.groups[b];
+      if (B.n <= 0 || A.owner === B.owner || A.from !== B.to || A.to !== B.from) continue;
+      if (A.t + B.t >= 1) { const m = Math.min(A.n, B.n); A.n -= m; B.n -= m; if (A.n <= 0) break; }
+    }
+  }
+  const keep = [];
+  for (const g of G.groups) {
+    if (g.n <= 0) continue;
+    if (g.t >= 1) arrive(g); else keep.push(g);
+  }
+  G.groups = keep;
+  // AI
+  for (const f of G.factions) {
+    if (f.id === 0 || !f.alive) continue;
+    f.think -= dt;
+    if (f.think <= 0) { f.think = G.level.think * (0.6 + Math.random() * 0.8); aiTurn(f); }
+  }
+  checkEnd();
+}
+
+function aiTurn(f) {
+  const mine = G.list.filter((c) => c.owner === f.id);
+  if (!mine.length) return;
+  const incoming = new Map();
+  for (const g of G.groups) {
+    const v = incoming.get(g.to) || 0;
+    incoming.set(g.to, v + (g.owner === f.id ? g.n : 0));
+  }
+  const lvl = G.level;
+  const playerShare = G.list.filter((c) => c.owner === 0).length / G.list.length;
+  let best = null;
+  for (const s of mine) {
+    if (s.troops < 6) continue;
+    for (const t of s.adj) {
+      if (t.owner === f.id) continue;
+      const travel = Math.hypot(t.x - s.x, t.y - s.y) / 32;
+      const defend = t.troops + (t.owner >= 0 ? PROD[t.tier] * travel : 0) - (incoming.get(t) || 0);
+      for (const ratio of [0.5, 1]) {
+        if (ratio === 1 && lvl.id === 'easy') continue;
+        const n = Math.floor(s.troops * ratio);
+        const margin = n - defend;
+        if (margin < 2) continue;
+        let score = t.tier * 6 + margin * 0.3 - travel * 2 - (ratio === 1 ? 4 : 0);
+        if (t.owner === -1) score += 4;
+        if (t.owner === 0) score += 3 + playerShare * 20 * lvl.greed;
+        // keep exposed home countries from being emptied
+        if (ratio === 1 && s.adj.some((o) => o.owner >= 0 && o.owner !== f.id && o.troops > 10)) score -= 8;
+        score += Math.random() * (lvl.id === 'easy' ? 8 : 3);
+        if (!best || score > best.score) best = { s, t, ratio, score };
+      }
+    }
+  }
+  if (best && Math.random() < 0.6 + lvl.greed * 0.4) { send(best.s, best.t, best.ratio); return; }
+  // Otherwise move troops from safe interior countries toward the front.
+  const front = new Map(); const q = [];
+  for (const c of mine) if (c.adj.some((o) => o.owner !== f.id)) { front.set(c, 0); q.push(c); }
+  while (q.length) { const u = q.shift(); for (const v of u.adj) if (v.owner === f.id && !front.has(v)) { front.set(v, front.get(u) + 1); q.push(v); } }
+  const interior = mine.filter((c) => (front.get(c) || 0) > 0 && c.troops >= 12).sort((a, b) => b.troops - a.troops);
+  const s = interior[0];
+  if (s) {
+    const t = s.adj.filter((o) => o.owner === f.id).sort((a, b) => (front.get(a) ?? 99) - (front.get(b) ?? 99))[0];
+    if (t) send(s, t, 0.7);
+  }
+}
+
+function alive(id) {
+  return G.list.some((c) => c.owner === id) || G.groups.some((g) => g.owner === id);
+}
+
+function checkEnd() {
+  for (const f of G.factions) {
+    if (f.alive && !alive(f.id)) {
+      f.alive = false;
+      if (f.id !== 0) toast(`${f.name} 세력이 무너졌습니다!`);
+    }
+  }
+  G.maxOwned = Math.max(G.maxOwned, G.list.filter((c) => c.owner === 0).length);
+  if (G.over) return;
+  if (!G.factions[0].alive) finish(false);
+  else if (G.factions.every((f) => f.id === 0 || !f.alive)) finish(true);
+}
+
+function finish(win) {
+  G.over = true; phase = 'over';
+  G.sel.clear(); G.drag = null;
+  $('endTitle').textContent = win ? '🏆 승리!' : '💀 패배';
+  const regionName = REGIONS.find((r) => r.id === settings.region).name;
+  $('endText').textContent = win
+    ? `${regionName}의 모든 적 세력을 무너뜨렸습니다. ${G.factions[0].home.name}의 깃발이 휘날립니다!`
+    : `${G.factions[0].home.name}의 마지막 영토를 잃었습니다. 다시 도전해 보세요.`;
+  try {
+    const key = 'conquest.wins.' + settings.region + '.' + settings.level;
+    if (win) localStorage.setItem(key, String((+localStorage.getItem(key) || 0) + 1));
+  } catch (e) {}
+  $('endStats').innerHTML = [
+    ['플레이 시간', fmtTime(G.time)], ['최대 영토', `${G.maxOwned}개국`],
+    ['점령한 나라', `${G.captured}회`], ['보낸 병력', `${Math.round(G.sent)}`],
+  ].map(([a, b]) => `<div><small>${a}</small><strong>${b}</strong></div>`).join('');
+  setTimeout(() => { $('end').hidden = false; }, 700);
+}
+
+// ---------- view ----------
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+}
+function regionBounds() {
+  const list = G ? G.list : C;
+  let b = [1e9, 1e9, -1e9, -1e9];
+  for (const c of list) {
+    // Skip far-flung outliers (e.g. Alaska stretching bounds) by using label-centred boxes for huge countries.
+    b = [Math.min(b[0], c.bb[0]), Math.min(b[1], c.bb[1]), Math.max(b[2], c.bb[2]), Math.max(b[3], c.bb[3])];
+  }
+  return b;
+}
+function fitView() {
+  const [x0, y0, x1, y1] = regionBounds();
+  const top = 56, pad = 16;
+  const sw = (W - pad * 2) / (x1 - x0), sh = (H - top - pad) / (y1 - y0);
+  // Portrait phones: don't shrink a wide map to a thin strip; fill more height and let it pan sideways.
+  const s = sw < sh ? Math.min(sh, sw * 2.2) : Math.min(sw, sh);
+  view.s = s; view.min = Math.min(sw, sh) * 0.9; view.max = Math.max(s * 14, 30);
+  view.x = (W - (x1 - x0) * s) / 2 - x0 * s;
+  view.y = top + (H - top - pad - (y1 - y0) * s) / 2 - y0 * s;
+}
+function focusOn(c) {
+  const s = Math.min(view.max, Math.max(view.s, Math.min(W, H) / 260));
+  animateView(s, W / 2 - c.x * s, H / 2 - c.y * s);
+}
+let viewAnim = null;
+function animateView(s, x, y) {
+  viewAnim = { from: { ...view }, to: { s, x, y }, t: 0 };
+}
+function zoomAt(sx, sy, f) {
+  const ns = Math.max(view.min, Math.min(view.max, view.s * f));
+  const k = ns / view.s;
+  view.x = sx - (sx - view.x) * k; view.y = sy - (sy - view.y) * k; view.s = ns;
+  clampView();
+}
+function clampView() {
+  const [x0, y0, x1, y1] = regionBounds();
+  const m = 80;
+  view.x = Math.min(W - m - x0 * view.s, Math.max(m - x1 * view.s, view.x));
+  view.y = Math.min(H - m - y0 * view.s, Math.max(m - y1 * view.s, view.y));
+}
+const toWorld = (sx, sy) => [(sx - view.x) / view.s, (sy - view.y) / view.s];
+
+function countryAt(sx, sy) {
+  if (!G) return null;
+  const [wx, wy] = toWorld(sx, sy);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  let hit = null;
+  for (const c of G.list) {
+    if (wx < c.bb[0] - 1 || wx > c.bb[2] + 1 || wy < c.bb[1] - 1 || wy > c.bb[3] + 1) continue;
+    if (ctx.isPointInPath(c.path, wx, wy)) { hit = c; break; }
+  }
+  // Small countries are hard to touch: snap to a nearby troop badge.
+  let near = null, nd = 1e9;
+  for (const c of G.list) {
+    const d = Math.hypot((c.x - wx) * view.s, (c.y - wy) * view.s);
+    if (d < nd) { nd = d; near = c; }
+  }
+  const r = badgeR(near) + 6;
+  if (near && nd < r && (!hit || hit === near || near.tier <= hit.tier)) return near;
+  if (hit) return hit;
+  return nd < 24 ? near : null;
+}
+
+// ---------- input ----------
+const pointers = new Map();
+let gesture = null;   // {type:'pan'|'send'|'pinch', ...}
+
+cv.addEventListener('pointerdown', (e) => {
+  cv.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  viewAnim = null;
+  if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+    gesture = { type: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+    if (G) G.drag = null;
+    return;
+  }
+  if (pointers.size > 2) return;
+  const c = countryAt(e.clientX, e.clientY);
+  const base = { sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: 0, c };
+  if (phase === 'play' && c && c.owner === 0) {
+    gesture = { ...base, type: 'send' };
+  } else {
+    gesture = { ...base, type: 'pan' };
+  }
+});
+
+cv.addEventListener('pointermove', (e) => {
+  const p = pointers.get(e.pointerId);
+  if (!p) { if (!(phase === 'pick' && G && G.pick)) hover = countryAt(e.clientX, e.clientY); return; }
+  p.x = e.clientX; p.y = e.clientY;
+  if (!gesture) return;
+  if (gesture.type === 'pinch' && pointers.size >= 2) {
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    view.x += mx - gesture.mx; view.y += my - gesture.my;
+    zoomAt(mx, my, d / gesture.d);
+    gesture.d = d; gesture.mx = mx; gesture.my = my;
+    return;
+  }
+  gesture.moved = Math.max(gesture.moved, Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy));
+  if (gesture.type === 'pan') {
+    view.x += e.clientX - gesture.lx; view.y += e.clientY - gesture.ly; clampView();
+  } else if (gesture.type === 'send' && gesture.moved > 8) {
+    if (!G.drag) G.drag = { sources: new Set([gesture.c, ...G.sel].filter((c) => c.owner === 0)), x: 0, y: 0, over: null };
+    G.drag.x = e.clientX; G.drag.y = e.clientY;
+    const c = countryAt(e.clientX, e.clientY);
+    G.drag.over = c;
+    if (c && c.owner === 0) G.drag.sources.add(c);
+  }
+  gesture.lx = e.clientX; gesture.ly = e.clientY;
+});
+
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (!gesture) return;
+  if (gesture.type === 'pinch') { if (pointers.size === 0) gesture = null; return; }
+  const g = gesture; gesture = null;
+  if (phase === 'pick') {
+    if (g.moved < 8) pickCountry(g.c);
+    return;
+  }
+  if (phase !== 'play') return;
+  if (g.type === 'send' && G.drag) {
+    const target = countryAt(e.clientX, e.clientY);
+    const srcs = [...G.drag.sources].filter((s) => s !== target);
+    G.drag = null;
+    if (target && srcs.length) dispatch(srcs, target);
+    G.sel.clear();
+    return;
+  }
+  if (g.moved < 8) tap(g.c);
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); gesture = null; if (G) G.drag = null; });
+cv.addEventListener('pointerleave', () => { if (!pointers.size) hover = null; });
+cv.addEventListener('wheel', (e) => { e.preventDefault(); viewAnim = null; zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+cv.addEventListener('contextmenu', (e) => e.preventDefault());
+let hover = null;
+
+function tap(c) {
+  if (!c) { G.sel.clear(); return; }
+  if (G.sel.size) {
+    if (G.sel.has(c)) { G.sel.delete(c); return; }
+    const srcs = [...G.sel];
+    if (c.owner !== 0 || srcs.some((s) => s.adj.includes(c))) {
+      dispatch(srcs, c);
+      G.sel.clear();
+      return;
+    }
+  }
+  if (c.owner === 0) { G.sel.clear(); G.sel.add(c); }
+}
+
+function dispatch(srcs, target) {
+  let ok = 0, near = 0;
+  for (const s of srcs) {
+    if (!s.adj.includes(target)) continue;
+    near++;
+    if (send(s, target, settings.ratio)) ok++;
+  }
+  if (!near) { target.flash = 1; toast('국경이 닿은 나라나 점선으로 이어진 나라만 보낼 수 있어요'); }
+  else if (!ok) toast('보낼 병력이 부족해요');
+}
+
+// ---------- HUD ----------
+function showHud(on) {
+  $('hud').hidden = !on; $('legend').hidden = !on;
+}
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+let hudTick = 0;
+function updateHud() {
+  if (!G || phase === 'pick' || phase === 'setup') return;
+  const counts = G.factions.map((f) => ({ f, n: 0, t: 0 }));
+  let neutral = 0;
+  for (const c of G.list) { if (c.owner < 0) neutral++; else { counts[c.owner].n++; counts[c.owner].t += c.troops; } }
+  for (const g of G.groups) counts[g.owner].t += g.n;
+  const total = G.list.length;
+  $('bar').innerHTML = counts.map((o) => `<span style="width:${o.n / total * 100}%;background:${COLORS[o.f.id]}"></span>`).join('') +
+    `<span style="width:${neutral / total * 100}%;background:rgba(217,211,191,.35)"></span>`;
+  $('legend').innerHTML = counts.map((o) =>
+    `<div class="row${o.f.alive ? '' : ' dead'}"><i style="background:${COLORS[o.f.id]}"></i><span class="nm">${o.f.id === 0 ? '나 (' + o.f.home.name + ')' : o.f.name}</span><b>${o.n}국 · ${Math.round(o.t)}</b></div>`).join('');
+  $('clock').textContent = fmtTime(G.time);
+}
+
+if (window.innerWidth < 600) $('legend').classList.add('mini');
+$('legend').onclick = () => $('legend').classList.toggle('mini');
+$('ratio').textContent = Math.round(settings.ratio * 100) + '%';
+$('ratio').onclick = () => {
+  const opts = [0.25, 0.5, 0.75, 1];
+  settings.ratio = opts[(opts.indexOf(settings.ratio) + 1) % opts.length];
+  if (window.innerWidth < 600) $('legend').classList.add('mini');
+$('legend').onclick = () => $('legend').classList.toggle('mini');
+$('ratio').textContent = Math.round(settings.ratio * 100) + '%';
+  toast(`한 번에 병력의 ${Math.round(settings.ratio * 100)}%를 보냅니다`);
+  saveSettings();
+};
+$('speedBtn').onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 3 : 1; $('speedBtn').textContent = speed + '×'; };
+$('zin').onclick = () => { viewAnim = null; zoomAt(W / 2, H / 2, 1.5); };
+$('zout').onclick = () => { viewAnim = null; zoomAt(W / 2, H / 2, 1 / 1.5); };
+$('zfit').onclick = () => { const v = { ...view }; fitView(); const t = { ...view }; Object.assign(view, v); animateView(t.s, t.x, t.y); };
+$('menuBtn').onclick = () => {
+  if (phase !== 'play') return;
+  phase = 'paused';
+  $('menuInfo').textContent = `${REGIONS.find((r) => r.id === settings.region).name} · 적 ${G.enemies}세력 · ${G.level.name} · ${fmtTime(G.time)}`;
+  $('menu').hidden = false;
+};
+$('resumeBtn').onclick = () => { $('menu').hidden = true; phase = 'play'; };
+$('restartBtn').onclick = () => { $('menu').hidden = true; newGame(); };
+$('newBtn').onclick = () => { $('menu').hidden = true; openSetup(); };
+$('againBtn').onclick = () => { $('end').hidden = true; newGame(); };
+$('endNewBtn').onclick = () => { $('end').hidden = true; openSetup(); };
+$('watchBtn').onclick = () => { $('end').hidden = true; };
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { if (phase === 'play') $('menuBtn').onclick(); else if (phase === 'paused') $('resumeBtn').onclick(); }
+  if (e.key === ' ' && phase === 'play') { e.preventDefault(); $('ratio').onclick(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && phase === 'play') $('menuBtn').onclick(); });
+
+// ---------- setup screen ----------
+function seg(el, items, cur, onPick) {
+  el.innerHTML = '';
+  for (const it of items) {
+    const b = document.createElement('button');
+    b.textContent = it.label; if (it.value === cur) b.className = 'on';
+    b.onclick = () => onPick(it.value);
+    el.appendChild(b);
+  }
+}
+function renderSetup() {
+  const reg = REGIONS.find((r) => r.id === settings.region);
+  if (!reg.enemies.includes(settings.enemies)) settings.enemies = reg.def;
+  seg($('optRegion'), REGIONS.map((r) => ({ label: r.name, value: r.id })), settings.region, (v) => { settings.region = v; settings.enemies = REGIONS.find((r) => r.id === v).def; renderSetup(); previewRegion(); });
+  seg($('optEnemies'), reg.enemies.map((n) => ({ label: n + '개', value: n })), settings.enemies, (v) => { settings.enemies = v; renderSetup(); });
+  seg($('optLevel'), LEVELS.map((l) => ({ label: l.name, value: l.id })), settings.level, (v) => { settings.level = v; renderSetup(); });
+}
+function previewRegion() {
+  const list = C.filter((c) => settings.region === 'world' || c.region === settings.region);
+  C.forEach((c) => { c.active = false; c.owner = -1; });
+  list.forEach((c) => { c.active = true; c.troops = 0; });
+  G = null;
+  const keep = G; G = { list }; fitView(); G = keep;
+}
+function openSetup() {
+  phase = 'setup'; G = null; showHud(false); $('hint').hidden = true;
+  renderSetup(); previewRegion();
+  $('setup').hidden = false;
+}
+$('startBtn').onclick = () => { saveSettings(); $('setup').hidden = true; newGame(); };
+
+// ---------- rendering ----------
+function badgeR(c) {
+  return Math.max(6, Math.min(14, view.s * 2.6 + 3)) * (0.8 + c.tier * 0.09);
+}
+function draw(now) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const grd = ctx.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, '#12314d'); grd.addColorStop(1, '#0a1c2e');
+  ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+
+  ctx.setTransform(DPR * view.s, 0, 0, DPR * view.s, DPR * view.x, DPR * view.y);
+  const lw = 1 / view.s;
+  const drag = G && G.drag;
+  const sources = drag ? [...drag.sources] : G && G.sel ? [...G.sel] : [];
+  const reach = new Set(); for (const s of sources) for (const a of s.adj) reach.add(a);
+
+  // countries
+  for (const c of C) {
+    let fill;
+    if (!c.active) fill = OUTSIDE;
+    else if (c.owner < 0) fill = NEUTRAL;
+    else fill = COLORS[c.owner];
+    ctx.fillStyle = fill;
+    ctx.fill(c.path);
+    if (c.active && c.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${c.flash * 0.45})`; ctx.fill(c.path); }
+    if (c.active && phase === 'pick' && (hover === c || G.pick === c)) { ctx.fillStyle = 'rgba(59,130,246,0.55)'; ctx.fill(c.path); }
+  }
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(20,35,50,0.55)'; ctx.lineWidth = 0.8 * lw;
+  for (const c of C) ctx.stroke(c.path);
+
+  if (G && G.seaLines) {
+    // sea routes
+    ctx.setLineDash([3 * lw, 3 * lw]); ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1 * lw;
+    ctx.beginPath();
+    for (const l of G.seaLines) {
+      // stretch short crossings a little so they visibly touch both coasts
+      const dx = l.x1 - l.x0, dy = l.y1 - l.y0, d = Math.hypot(dx, dy) || 1, e = Math.min(3, d * 0.2) / d;
+      ctx.moveTo(l.x0 - dx * e, l.y0 - dy * e); ctx.lineTo(l.x1 + dx * e, l.y1 + dy * e);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+    // reachable targets
+    if (reach.size) {
+      ctx.lineWidth = 2.2 * lw;
+      for (const c of reach) { if (sources.includes(c)) continue; ctx.strokeStyle = c.owner === 0 ? 'rgba(255,255,255,0.6)' : 'rgba(255,240,170,0.95)'; ctx.stroke(c.path); }
+      ctx.lineWidth = 3 * lw; ctx.strokeStyle = '#fff';
+      for (const s of sources) ctx.stroke(s.path);
+    }
+    if (drag && drag.over) { ctx.fillStyle = reach.has(drag.over) ? 'rgba(255,255,255,0.28)' : 'rgba(255,60,60,0.25)'; ctx.fill(drag.over.path); }
+  }
+
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const sx = (x) => x * view.s + view.x, sy = (y) => y * view.s + view.y;
+
+  const nameMin = [0, 3.4, 2.2, 1.3, 0.55];
+  if (!G || !G.factions || !G.factions.length) {
+    if (phase === 'pick') {
+      for (const c of G.list) if (view.s >= nameMin[c.tier] && c !== hover) label(sx(c.x), sy(c.y), c.name, 11, 'rgba(40,40,30,0.9)', 'rgba(255,255,255,0.5)');
+      if (hover) label(sx(hover.x), sy(hover.y), hover.name, 15, '#fff');
+    }
+    return;
+  }
+
+  // drag arrows
+  if (drag) {
+    for (const s of drag.sources) {
+      const ok = drag.over && s.adj.includes(drag.over) && drag.over !== s;
+      ctx.strokeStyle = ok ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = ok ? 3 : 2; ctx.setLineDash(ok ? [] : [6, 5]);
+      ctx.beginPath(); ctx.moveTo(sx(s.x), sy(s.y)); ctx.lineTo(drag.x, drag.y); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+
+  // troops on the move
+  for (const g of G.groups) {
+    const t = Math.min(1, g.t);
+    const x = sx(g.from.x + (g.to.x - g.from.x) * t), y = sy(g.from.y + (g.to.y - g.from.y) * t);
+    const ang = Math.atan2(g.to.y - g.from.y, g.to.x - g.from.x);
+    const dots = Math.min(9, 1 + Math.floor(Math.sqrt(g.n)));
+    ctx.fillStyle = COLORS[g.owner]; ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 1;
+    for (let k = 0; k < dots; k++) {
+      const a = g.seed + k * 2.4, rr = k === 0 ? 0 : 3 + (k % 3) * 2.2;
+      const ox = Math.cos(a) * rr - Math.cos(ang) * k * 1.2, oy = Math.sin(a) * rr - Math.sin(ang) * k * 1.2;
+      ctx.beginPath(); ctx.arc(x + ox, y + oy, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.font = '700 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.strokeText(g.n, x, y - 11);
+    ctx.fillStyle = '#fff'; ctx.fillText(g.n, x, y - 11);
+  }
+
+  // troop badges + names
+  for (const c of G.list) {
+    const x = sx(c.x), y = sy(c.y);
+    if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue;
+    const r = badgeR(c);
+    const isHome = G.factions.some((f) => f.home === c && f.alive && c.owner === f.id);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = c.owner < 0 ? NEUTRAL_DARK : DARK[c.owner]; ctx.fill();
+    ctx.lineWidth = G.sel.has(c) ? 3 : 1.5; ctx.strokeStyle = G.sel.has(c) ? '#fff' : 'rgba(255,255,255,0.75)'; ctx.stroke();
+    if (c.owner >= 0 && c.troops >= CAP[c.tier] - 0.5) {
+      ctx.beginPath(); ctx.arc(x, y, r + 2.5, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    if (r >= 6.5) {
+      ctx.font = `700 ${Math.round(r * 0.95)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff'; ctx.fillText(Math.floor(c.troops), x, y + 0.5);
+    }
+    if (isHome) { ctx.font = `${Math.round(r * 0.9)}px system-ui`; ctx.fillText('★', x + r * 0.9, y - r * 0.9); }
+    if (view.s >= nameMin[c.tier] || hover === c) label(x, y + r + 8, c.name, 11, 'rgba(255,255,255,0.92)');
+  }
+  if (hover && phase === 'play' && !drag) {
+    const r = badgeR(hover);
+    const lines = [hover.name, hover.owner < 0 ? '중립' : hover.owner === 0 ? '내 영토' : G.factions[hover.owner].name + ' 세력',
+      `생산 ${PROD[hover.tier]}/초 · 최대 ${CAP[hover.tier]}`];
+    tooltip(sx(hover.x), sy(hover.y) - r - 10, lines);
+  }
+}
+function label(x, y, text, size, color, halo) {
+  ctx.font = `600 ${size}px -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 3; ctx.strokeStyle = halo || 'rgba(0,0,0,0.6)'; ctx.strokeText(text, x, y);
+  ctx.fillStyle = color; ctx.fillText(text, x, y);
+}
+function tooltip(x, y, lines) {
+  ctx.font = '600 12px -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  const w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 16, h = lines.length * 16 + 10;
+  let bx = Math.max(6, Math.min(W - w - 6, x - w / 2)), by = Math.max(56, y - h);
+  ctx.fillStyle = 'rgba(8,18,28,0.9)'; ctx.beginPath(); ctx.roundRect(bx, by, w, h, 8); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  lines.forEach((l, i) => { ctx.fillStyle = i ? '#b8c7d4' : '#fff'; ctx.fillText(l, bx + 8, by + 6 + i * 16); });
+}
+
+// ---------- loop ----------
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (viewAnim) {
+    viewAnim.t = Math.min(1, viewAnim.t + dt * 2.2);
+    const e = 1 - Math.pow(1 - viewAnim.t, 3), a = viewAnim.from, b = viewAnim.to;
+    view.s = a.s + (b.s - a.s) * e; view.x = a.x + (b.x - a.x) * e; view.y = a.y + (b.y - a.y) * e;
+    if (viewAnim.t >= 1) viewAnim = null;
+  }
+  if (phase === 'play') update(dt * speed);
+  draw(now);
+  hudTick -= dt; if (hudTick <= 0) { hudTick = 0.25; updateHud(); }
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener('resize', () => { resize(); if (phase === 'setup' || phase === 'pick') { if (phase === 'setup') previewRegion(); else fitView(); } else clampView(); });
+// Hook for automated checks (no effect on play).
+window.conquestDebug = { get game() { return G; }, get phase() { return phase; }, update: (dt) => update(dt), view };
+resize();
+openSetup();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
