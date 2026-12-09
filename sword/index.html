@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>검 강화하기</title>
+<meta name="claude:search" content="A sword enhancement clicker game: pay gold to hammer your sword from +0 up to +20, with falling success odds, level drops and the risk of the blade shattering. Sell swords for gold, buy protection scrolls, fill a collection of named blades. Dark forge look with a glowing sword over an anvil. Also known as a weapon upgrade or reinforcement game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE dramatic but cosy: a blacksmith's forge late at night, every hammer blow a gamble
+   IDEA the anvil: your sword lies on it, glowing hotter and changing colour as it climbs
+   PICTURE one large sword above an anvil with ember light behind, the level carved beside it
+   COLOUR charcoal ground in both themes, ember orange accent, gold for money, blade hue by tier
+   TYPE Black Han Sans for level and buttons, Noto Sans KR for text
+   LAYOUT gold bar on top, sword stage, odds and hammer button, then records, collection, log */
+:root{color-scheme:dark;--bg:#16110e;--bg2:#221a15;--card:#2a211b;--line:rgba(255,220,180,.12);--ink:#f6ece2;--sub:#b9a898;--ember:#ff7b2e;--gold:#ffcf5a;--bad:#ff5a5a;--b1:#9b9086;--b2:#5f574f;--glow:rgba(255,140,60,0)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(90% 60% at 50% 22%,#3a2216 0%,var(--bg) 62%) fixed,var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(30px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.top h1{font:400 22px/1 "Black Han Sans",sans-serif;margin:0;letter-spacing:.01em}
+.chips{display:flex;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip svg{width:18px;height:18px;flex:none}
+#gold{color:var(--gold)}
+.stage{position:relative;height:clamp(300px,52vh,420px);display:grid;place-items:center;margin-top:6px}
+.stage::before{content:"";position:absolute;inset:8% 15% 18%;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent);filter:blur(10px);transition:background .5s}
+.anvil{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(300px,78%)}
+.sword{position:relative;height:84%;transform:rotate(-90deg) translateX(8%);transform-origin:center;filter:drop-shadow(0 0 calc(var(--gl,0)*1px) var(--glowc,transparent));transition:filter .5s}
+.sword-box{position:absolute;inset:0 0 14%;display:grid;place-items:center}
+.lvl{position:absolute;left:4%;top:6%;font:400 clamp(54px,15vw,84px)/1 "Black Han Sans",sans-serif;color:var(--ink);text-shadow:0 4px 0 rgba(0,0,0,.4)}
+.lvl small{font-size:.45em;color:var(--sub);margin-right:2px}
+.name{position:absolute;right:4%;top:9%;text-align:right;max-width:46%}
+.name b{display:block;font:400 22px/1.15 "Black Han Sans",sans-serif;text-wrap:balance}
+.name span{font-size:13px;color:var(--sub)}
+#res{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:400 clamp(40px,12vw,64px)/1 "Black Han Sans",sans-serif;white-space:nowrap;pointer-events:none;opacity:0;text-shadow:0 4px 0 rgba(0,0,0,.5),0 0 24px rgba(0,0,0,.6)}
+#res.show{animation:res 1.3s ease-out forwards}
+#res.ok{color:var(--gold)}#res.no{color:#cfc4ba}#res.down{color:#ffad7a}#res.boom{color:var(--bad)}#res.safe{color:#8fe3ff}
+@keyframes res{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%)}}
+.hit .sword-box{animation:hit .5s ease-in-out}
+@keyframes hit{0%,100%{transform:none}20%{transform:translateY(6px)}40%{transform:translateY(-3px)}60%{transform:translateY(4px)}80%{transform:translateY(-1px)}}
+.shake .sword-box{animation:shake .45s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-10px) rotate(-2deg)}40%{transform:translateX(9px) rotate(2deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.boom .sword-box{animation:boom .9s ease-in forwards}
+@keyframes boom{0%{transform:none;opacity:1}30%{transform:scale(1.06);filter:brightness(2.5)}100%{transform:translateY(40px) scale(.6) rotate(12deg);opacity:0}}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--c,#ffcf5a);left:50%;top:50%;pointer-events:none;animation:spark .8s ease-out forwards;box-shadow:0 0 8px var(--c,#ffcf5a)}
+@keyframes spark{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:10px}
+.odds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.odds div{background:var(--bg2);border-radius:12px;padding:8px 4px}
+.odds small{display:block;font-size:13px;color:var(--sub)}
+.odds b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#pRate{color:#9fe6a0}#pCost,#pSell{color:var(--gold)}
+.fail{margin:10px 2px 12px;font-size:14px;color:var(--sub);text-align:center}
+.fail em{font-style:normal;color:var(--bad);font-weight:700}
+.btn{min-height:48px;border:0;border-radius:14px;font:400 18px/1 "Black Han Sans",sans-serif;cursor:pointer;color:var(--ink);background:var(--bg2);border:1px solid var(--line);padding:0 12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{width:100%;min-height:64px;font-size:28px;background:linear-gradient(180deg,#ff9548,#e85e16);border:0;color:#fff;box-shadow:0 5px 0 #9b3708;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.go:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #9b3708}
+.go small{display:block;font:700 13px/1.2 "Noto Sans KR",sans-serif;opacity:.9;margin-top:4px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.row .btn{font-size:15px;line-height:1.15;padding:6px}
+.row .btn small{display:block;font:700 12px/1.2 "Noto Sans KR",sans-serif;color:var(--sub);margin-top:3px}
+.btn[aria-pressed=true]{background:#123a4a;border-color:#8fe3ff;color:#bff0ff}
+#work{width:100%;margin-top:10px;font-size:16px;background:#2f3a20;border-color:#7fae4a}
+h2{font:400 19px/1.2 "Black Han Sans",sans-serif;margin:0 0 10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.stats small{font-size:13px;color:var(--sub)}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.dex div{background:var(--bg2);border-radius:10px;padding:6px 8px;font-size:13px;line-height:1.25;border:1px solid transparent}
+.dex div b{display:block;font:400 16px/1.1 "Black Han Sans",sans-serif;color:var(--c,var(--sub))}
+.dex div.no{color:#6d6158}
+.dex div.now{border-color:var(--ember)}
+.log{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:4px}
+.log li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.log li:last-child{border:0}
+.log li span:last-child{color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+.log .ok{color:var(--gold)}.log .boom{color:var(--bad)}.log .down{color:#ffad7a}.log .safe{color:#8fe3ff}
+.empty{color:var(--sub);font-size:14px;margin:0}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:var(--sub);flex-wrap:wrap}
+.foot .btn{min-height:44px;font:700 14px "Noto Sans KR",sans-serif}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .2s;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:#000b;padding:20px;z-index:5}
+.ov .panel{max-width:380px;text-align:center}
+.ov h2{font-size:40px;color:var(--gold);margin-bottom:6px}
+.ov p{color:var(--sub);margin:0 0 16px}
+.ov .btn{width:100%}
+@media (prefers-reduced-motion:reduce){.hit .sword-box,.shake .sword-box,.boom .sword-box,.spark{animation:none}#res.show{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>검 강화하기</h1>
+    <div class="chips">
+      <div class="chip" title="골드"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="#ffcf5a" stroke="#b8862a" stroke-width="1.5"/><path d="M7 7h6M7 10h6M10 7v7" stroke="#8a5e12" stroke-width="1.8" stroke-linecap="round"/></svg><span id="gold">0</span></div>
+      <div class="chip" title="파괴 방지권"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 17 4v5c0 4.6-3 7.9-7 9.5C6 16.9 3 13.6 3 9V4z" fill="#8fe3ff" stroke="#3a8fb0" stroke-width="1.4"/><path d="m6.8 9.8 2.2 2.2 4.4-4.6" fill="none" stroke="#14526a" stroke-width="1.8" stroke-linecap="round"/></svg><span id="prot">0</span></div>
+    </div>
+  </header>
+
+  <section class="stage" id="stage" aria-live="polite">
+    <svg class="anvil" viewBox="0 0 300 90" aria-hidden="true"><path d="M20 10h200c30 0 50 8 70 22H230l-12 10v18h22v20H60V60h22V42L70 32H20z" fill="#3b3430"/><path d="M20 10h200c30 0 50 8 70 22H230l-12 10H82L70 32H20z" fill="#574d47"/><path d="M20 10h200c22 0 38 4 54 12H24z" fill="#7a6d64"/><rect x="60" y="78" width="180" height="6" rx="2" fill="#1d1815"/></svg>
+    <div class="sword-box">
+      <svg class="sword" id="sword" viewBox="0 0 80 300" aria-hidden="true">
+        <defs><linearGradient id="bg" x1="0" x2="1"><stop offset="0" style="stop-color:var(--b2)"/><stop offset=".5" style="stop-color:var(--b1)"/><stop offset=".5" style="stop-color:var(--b2)"/><stop offset="1" style="stop-color:var(--b1)"/></linearGradient></defs>
+        <path d="M40 4 52 30V208H28V30z" fill="url(#bg)" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/>
+        <path d="M40 30V200" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+        <path d="M6 208h68a6 6 0 0 1 0 12H6a6 6 0 0 1 0-12z" style="fill:var(--g1,#8a6a3a)" stroke="rgba(0,0,0,.4)" stroke-width="1.5"/>
+        <circle cx="40" cy="214" r="5" style="fill:var(--gem,#5a3a1a)"/>
+        <rect x="33" y="220" width="14" height="56" rx="3" fill="#4a2f22"/>
+        <path d="M33 228h14M33 238h14M33 248h14M33 258h14M33 268h14" stroke="#2c1a12" stroke-width="3"/>
+        <circle cx="40" cy="285" r="10" style="fill:var(--g1,#8a6a3a)" stroke="rgba(0,0,0,.4)" stroke-width="1.5"/>
+        <circle cx="40" cy="285" r="4" style="fill:var(--gem,#5a3a1a)"/>
+      </svg>
+    </div>
+    <div class="lvl" id="lvl"><small>+</small>0</div>
+    <div class="name"><b id="nm">녹슨 검</b><span id="tier">평범</span></div>
+    <div id="res"></div>
+  </section>
+
+  <section class="panel">
+    <div class="odds">
+      <div><small>성공 확률</small><b id="pRate">95%</b></div>
+      <div><small>강화 비용</small><b id="pCost">20 G</b></div>
+      <div><small>판매가</small><b id="pSell">10 G</b></div>
+    </div>
+    <p class="fail" id="fail"></p>
+    <button class="btn go" id="go">강화하기<small>Space / Enter</small></button>
+    <div class="row">
+      <button class="btn" id="sell">판매<small id="sellSub">+10 G</small></button>
+      <button class="btn" id="useProt" aria-pressed="false">방지권 사용<small id="protSub">꺼짐</small></button>
+      <button class="btn" id="buy">방지권 구매<small id="buySub"></small></button>
+    </div>
+    <button class="btn" id="work" hidden>대장간 잡일 돕기 (+40 G)</button>
+  </section>
+
+  <section class="panel">
+    <h2>기록</h2>
+    <div class="stats">
+      <div><b id="sBest">+0</b><small>최고</small></div>
+      <div><b id="sTry">0</b><small>시도</small></div>
+      <div><b id="sRate">-</b><small>성공률</small></div>
+      <div><b id="sBroke">0</b><small>파괴</small></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>검 도감</h2>
+    <div class="dex" id="dex"></div>
+  </section>
+
+  <section class="panel">
+    <h2>최근 기록</h2>
+    <ul class="log" id="log"></ul>
+    <p class="empty" id="logEmpty">아직 망치를 들지 않았어요. 강화하기를 눌러 보세요.</p>
+  </section>
+
+  <div class="foot"><span>진행 상황은 이 브라우저에 자동 저장돼요.</span><button class="btn" id="reset">처음부터 다시</button></div>
+</div>
+<div id="toast" role="status"></div>
+<div class="ov" id="win" hidden><div class="panel"><h2>+20 달성!</h2><p id="winTxt">전설의 검을 완성했어요. 대장간에 이름이 새겨졌습니다.</p><button class="btn go" id="winOk">계속하기</button></div></div>
+
+<script>
+{
+const MAX=20,PROT=5000,KEY='sword.v1';
+const RATE=[95,90,85,80,75,70,65,60,55,50,45,40,35,30,25,20,15,10,7,5];
+const NAMES=['녹슨 검','낡은 검','쓸만한 검','강철 검','기사의 검','은빛 검','날 선 검','바람의 검','불꽃의 검','서리의 검','번개의 검','달빛 검','용의 송곳니','그림자 마검','여명의 성검','별을 벤 검','하늘 가르는 검','신의 분노','혼돈의 검','세계를 벤 검','이름 없는 전설'];
+const TIERS=[[0,'평범','#9b9086','#5f574f','#8a6a3a','#5a3a1a',null],[3,'고급','#e3e8ee','#8b96a3','#9aa3ad','#3b6ea8',null],[6,'희귀','#bfe4ff','#4d8fc4','#c9d6e2','#3fa3ff','#59b4ff'],[9,'영웅','#e5c8ff','#8a4fd1','#d9c27a','#b05cff','#b46bff'],[12,'유일','#ffc2a8','#d2452a','#e8b04a','#ff3b1f','#ff6a3d'],[15,'전설','#fff1b8','#d9a21f','#ffe27a','#ff9f1a','#ffc93c'],[18,'신화','#ffffff','#9fd8ff','#ffffff','#ff4fd8','#ffffff']];
+const tier=l=>{let t=TIERS[0];for(const x of TIERS)if(l>=x[0])t=x;return t};
+const cost=l=>Math.round(20*1.5**l/10)*10;
+const sellP=l=>l?Math.round(15*1.75**l/10)*10:10;
+const breakP=l=>l<10?0:Math.min(.6,(l-9)*.08);
+const downP=l=>l<5?0:l<10?.5:1-breakP(l);
+const fmt=n=>n.toLocaleString('ko-KR');
+const $=id=>document.getElementById(id);
+
+const fresh=()=>({gold:500,lv:0,prot:0,useProt:false,best:0,tries:0,succ:0,broke:0,seen:[0],log:[],won:false});
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+let busy=false,sellArm=0,resetArm=0,tt;
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1800)}
+
+function render(){
+  const l=S.lv,t=tier(l),root=document.documentElement.style,sw=$('sword').style;
+  root.setProperty('--b1',t[2]);root.setProperty('--b2',t[3]);root.setProperty('--g1',t[4]);root.setProperty('--gem',t[5]);
+  sw.setProperty('--gl',t[6]?4+l*.9:0);sw.setProperty('--glowc',t[6]||'transparent');
+  root.setProperty('--glow',t[6]?t[6]+'66':'rgba(255,120,40,.18)');
+  $('lvl').innerHTML=`<small>+</small>${l}`;$('nm').textContent=NAMES[l];$('tier').textContent=t[1]+' 등급';
+  $('gold').textContent=fmt(S.gold);$('prot').textContent=S.prot;
+  const top=l>=MAX;
+  $('pRate').textContent=top?'-':RATE[l]+'%';$('pCost').textContent=top?'-':fmt(cost(l))+' G';$('pSell').textContent=fmt(sellP(l))+' G';
+  const bp=breakP(l),dp=downP(l);
+  $('fail').innerHTML=top?'더 이상 강화할 수 없는 최고의 검이에요.':bp?`실패 시 하락 ${Math.round(dp*100)}% · <em>파괴 ${Math.round(bp*100)}%</em>`:dp?`실패 시 50% 확률로 한 단계 하락`:'실패해도 단계가 유지돼요';
+  $('go').disabled=busy||top;
+  $('go').firstChild.textContent=top?'최고 단계':'강화하기';
+  $('sell').disabled=busy;$('sellSub').textContent=sellArm?'한 번 더 누르면 판매':'+'+fmt(sellP(l))+' G';
+  $('useProt').setAttribute('aria-pressed',S.useProt);$('protSub').textContent=S.useProt?`켜짐 · ${S.prot}장`:'꺼짐';
+  $('buySub').textContent=fmt(PROT)+' G';$('buy').disabled=S.gold<PROT;
+  $('work').hidden=top||S.gold>=cost(l);
+  $('sBest').textContent='+'+S.best;$('sTry').textContent=fmt(S.tries);$('sRate').textContent=S.tries?Math.round(S.succ/S.tries*100)+'%':'-';$('sBroke').textContent=S.broke;
+  $('dex').innerHTML=NAMES.map((n,i)=>{const has=S.seen.includes(i);return`<div class="${has?'':'no'} ${i===l?'now':''}" style="--c:${tier(i)[2]}"><b>+${i}</b>${has?n:'???'}</div>`}).join('');
+  $('log').innerHTML=S.log.map(e=>`<li><span class="${e.c}">${e.t}</span><span>${e.m}</span></li>`).join('');
+  $('logEmpty').hidden=S.log.length>0;
+  $('reset').textContent=resetArm?'정말 처음부터? 한 번 더':'처음부터 다시';
+}
+
+function log(t,c,m){S.log.unshift({t,c,m});S.log.length=Math.min(S.log.length,8)}
+let actx;
+function beep(f,d,type='square',v=.05){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function sparks(c,n){const st=$('stage');for(let i=0;i<n;i++){const s=document.createElement('i');s.className='spark';const a=Math.random()*Math.PI*2,r=60+Math.random()*120;s.style.setProperty('--x',Math.cos(a)*r+'px');s.style.setProperty('--y',Math.sin(a)*r+'px');s.style.setProperty('--c',c);st.append(s);setTimeout(()=>s.remove(),850)}}
+function fx(cls){const st=$('stage');st.classList.remove('hit','shake','boom');void st.offsetWidth;st.classList.add(cls)}
+function result(text,cls){const r=$('res');r.className='';void r.offsetWidth;r.textContent=text;r.className=cls+' show'}
+
+function enhance(){
+  if(busy||S.lv>=MAX)return;
+  const l=S.lv,c=cost(l);
+  if(S.gold<c){toast('골드가 부족해요. 검을 팔거나 잡일을 도와 보세요.');return}
+  S.gold-=c;S.tries++;busy=true;sellArm=0;fx('hit');beep(220,.08);sparks('#ffb35a',8);render();
+  setTimeout(()=>{
+    const from=`+${l} → `;
+    if(Math.random()*100<RATE[l]){
+      S.lv++;S.succ++;if(!S.seen.includes(S.lv))S.seen.push(S.lv);if(S.lv>S.best)S.best=S.lv;
+      result('성공!','ok');sparks(tier(S.lv)[6]||'#ffcf5a',22);beep(660,.12,'triangle',.08);setTimeout(()=>beep(990,.18,'triangle',.08),90);
+      log(from+'+'+S.lv+' 성공','ok','-'+fmt(c)+' G');
+      if(S.lv===MAX&&!S.won){S.won=true;setTimeout(()=>{$('win').hidden=false;$('winOk').focus()},900)}
+      done(400);
+    }else{
+      const f=Math.random(),bp=breakP(l),dp=downP(l);
+      if(f<bp){
+        if(S.useProt&&S.prot>0){S.prot--;result('방지권 발동','safe');fx('shake');beep(330,.2,'sine',.08);log(`+${l} 파괴 막음`,'safe','방지권 -1');done(500)}
+        else{fx('boom');result('파괴…','boom');beep(110,.5,'sawtooth',.07);sparks('#9a8f86',30);S.broke++;log(`+${l} 파괴됨`,'boom','-'+fmt(c)+' G');
+          setTimeout(()=>{S.lv=0;$('stage').classList.remove('boom');toast('새 녹슨 검을 받았어요.');done(0)},950)}
+      }else if(f<bp+dp){S.lv--;fx('shake');result('하락','down');beep(180,.25,'triangle',.07);log(from+'+'+S.lv+' 하락','down','-'+fmt(c)+' G');done(450)}
+      else{fx('shake');result('실패','no');beep(160,.2,'triangle',.06);log(`+${l} 실패 (유지)`,'','-'+fmt(c)+' G');done(450)}
+    }
+  },520);
+}
+function done(ms){save();setTimeout(()=>{busy=false;render()},ms);render()}
+
+$('go').addEventListener('click',enhance);
+addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();enhance()}});
+$('sell').addEventListener('click',()=>{
+  if(busy)return;
+  if(S.lv>=5&&!sellArm){sellArm=1;render();setTimeout(()=>{sellArm=0;render()},2500);return}
+  const p=sellP(S.lv);S.gold+=p;log(`+${S.lv} ${NAMES[S.lv]} 판매`,'ok','+'+fmt(p)+' G');S.lv=0;sellArm=0;beep(880,.1,'sine',.06);toast(`${fmt(p)} G에 팔았어요. 새 녹슨 검으로 시작해요.`);save();render();
+});
+$('useProt').addEventListener('click',()=>{S.useProt=!S.useProt;if(S.useProt&&!S.prot)toast('방지권이 없어요. 구매하면 +10 이상 파괴를 막아 줘요.');save();render()});
+$('buy').addEventListener('click',()=>{if(S.gold<PROT)return;S.gold-=PROT;S.prot++;toast('파괴 방지권을 샀어요.');save();render()});
+$('work').addEventListener('click',()=>{S.gold+=40;beep(520,.05);save();render()});
+$('winOk').addEventListener('click',()=>{$('win').hidden=true});
+$('reset').addEventListener('click',()=>{if(!resetArm){resetArm=1;render();setTimeout(()=>{resetArm=0;render()},3000);return}S=fresh();resetArm=0;save();render();toast('처음부터 다시 시작해요.')});
+render();
+}
+</script>
+</body>
+</html>
