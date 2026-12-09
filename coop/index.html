@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#221b31">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>두 고양이 탈출</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* 2인 협동 퍼즐 프로토타입: 치즈(🐈)와 까망(🐈‍⬛)이 각자 폰으로 서로 다른 화면을 보며 방을 탈출한다 */
+:root{--bg:#221b31;--bg2:#15111f;--card:#2f2643;--line:rgba(255,255,255,.12);--ink:#f6f1ff;--mute:#b7accb;--a:#ffa94d;--b:#8ea2ff;--ok:#5fd68a;--bad:#ff6b6b;--gold:#ffd54d;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% 0%,#3a2d55,var(--bg) 55%,var(--bg2));background-color:var(--bg2);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent;min-height:100dvh}
+h1,h2,.jua{font-family:Jua,system-ui,sans-serif;font-weight:400;letter-spacing:-.01em}
+h1{font-size:34px;margin:6px 0 4px}
+h2{font-size:24px;margin:0 0 6px}
+p{margin:6px 0}
+#app{max-width:480px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(96px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button:disabled{cursor:default;opacity:.4}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{display:block;width:100%;padding:15px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:17px;font-weight:700}
+.btn.primary{background:linear-gradient(180deg,#ffbb6b,var(--a));color:#3a1d00;border:0;box-shadow:0 4px 0 #b86a1c}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #b86a1c}
+.btn.ghost{background:transparent;color:var(--mute);font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.center{text-align:center}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.hero{font-size:64px;line-height:1;text-align:center;margin-top:24px}
+.hero span{display:inline-block;animation:bob 2.2s ease-in-out infinite}
+.hero span+span{animation-delay:-1.1s}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+.or{text-align:center;color:var(--mute);font-size:13px}
+.join{display:flex;gap:8px}
+.join input{flex:1;min-width:0;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:#1b1528;color:var(--ink);font:700 20px/1 system-ui;letter-spacing:.3em;text-transform:uppercase;text-align:center}
+.join .btn{width:auto;flex:none}
+.msg{background:rgba(255,107,107,.15);border:1px solid rgba(255,107,107,.4);color:#ffd0d0;border-radius:14px;padding:10px 14px;font-size:14px}
+.mode{display:inline-block;margin:0 auto;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);font-size:12px;color:var(--mute)}
+.room-code{font:700 44px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;margin:14px 0;color:var(--gold)}
+.dots::after{content:"";animation:dots 1.4s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+/* 상단 */
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.chip{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:700;letter-spacing:.06em}
+.who{padding:5px 10px;border-radius:999px;border:1px solid currentColor;font-weight:700}
+.partner{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--mute)}
+.partner i{width:9px;height:9px;border-radius:50%;background:var(--bad)}
+.partner.on i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.steps{display:flex;gap:6px}
+.steps i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}
+.steps i.done{background:var(--ok)}
+.steps i.now{background:var(--gold)}
+.warn{background:rgba(255,213,77,.12);border:1px solid rgba(255,213,77,.4);border-radius:14px;padding:10px 14px;font-size:14px}
+.stage-tag{font-size:13px;color:var(--gold);font-weight:700;letter-spacing:.04em}
+
+/* 1단계: 동시 누르기 */
+.duo{display:flex;justify-content:space-around;margin:16px 0 8px}
+.paw{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--mute)}
+.paw b{font-size:44px;line-height:1;filter:grayscale(1) brightness(.6);transition:filter .2s,transform .2s}
+.paw.on b{filter:none;transform:scale(1.15)}
+.paw.on{color:var(--ink)}
+.meter{height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 16px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--gold),var(--b));border-radius:inherit}
+.meter.run i{animation:fill 1.5s linear forwards}
+@keyframes fill{to{width:100%}}
+.hold{display:grid;place-items:center;width:min(220px,62vw);aspect-ratio:1;margin:8px auto 0;border-radius:50%;background:radial-gradient(circle at 50% 35%,#5a4a7a,#3a2f52);border:4px solid rgba(255,255,255,.15);box-shadow:0 8px 0 #1c1629;font:400 24px/1.2 Jua,system-ui;touch-action:none;-webkit-touch-callout:none;transition:transform .08s,box-shadow .08s,background .2s}
+.hold.on{transform:translateY(6px);box-shadow:0 2px 0 #1c1629;background:radial-gradient(circle at 50% 35%,#ffc879,var(--a));color:#3a1d00;border-color:#fff3}
+.hold.b.on{background:radial-gradient(circle at 50% 35%,#b9c5ff,var(--b));color:#10164a}
+.hold small{display:block;font:500 13px system-ui;opacity:.8}
+
+/* 2단계: 암호 */
+.code,.slots{display:flex;justify-content:center;gap:8px;margin:12px 0}
+.sym{display:flex;flex-direction:column;align-items:center;justify-content:center;width:68px;height:78px;border-radius:16px;background:#1b1528;border:1px solid var(--line);font-size:34px;line-height:1}
+.sym small{font-size:12px;color:var(--mute);margin-top:6px}
+.code .sym{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.slots .sym{width:58px;height:58px;font-size:28px}
+.slots .sym.empty{border-style:dashed;color:transparent}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.key{display:flex;flex-direction:column;align-items:center;padding:12px 0 10px;border-radius:18px;background:#3d3256;border:1px solid var(--line);box-shadow:0 4px 0 #1c1629;font-size:36px;line-height:1}
+.key small{font-size:13px;margin-top:6px;color:var(--mute)}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 #1c1629}
+.row{display:flex;gap:8px;margin-top:12px;align-items:center;justify-content:space-between}
+
+/* 3단계: 철문 */
+.gate{position:relative;height:170px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#2a3f2e,#16261a);border:1px solid var(--line);display:grid;place-items:center;margin:12px 0}
+.gate .cat{font-size:64px;line-height:1;z-index:0}
+.gate .bars{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 22px,#8b8fa3 22px 30px,#5d6072 30px 34px),linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.1));transition:transform .45s cubic-bezier(.3,.7,.3,1);z-index:1}
+.gate.open .bars{transform:translateY(-100%)}
+.gate .lbl{position:absolute;left:10px;top:10px;z-index:2;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(0,0,0,.55)}
+.gate.open .lbl{color:var(--ok)}
+.status{display:flex;align-items:center;gap:8px;justify-content:center;padding:10px;border-radius:14px;background:#1b1528;font-weight:700;margin:12px 0}
+.status.ok{color:var(--ok)}
+
+/* 이모트, 말풍선 */
+.emotes{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(10,8,16,.9) 35%)}
+.emotes button{padding:10px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--line);font-size:14px;font-weight:700;white-space:nowrap}
+.emotes button:active{background:rgba(255,255,255,.22)}
+#bubble{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translate(-50%,-10px);opacity:0;pointer-events:none;padding:12px 18px;border-radius:20px;background:#fff;color:#221b31;font:400 22px/1.2 Jua,system-ui;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .2s,transform .2s;z-index:10;white-space:nowrap}
+#bubble.show{opacity:1;transform:translate(-50%,0)}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:10px 16px;border-radius:12px;background:rgba(0,0,0,.85);font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+#toast.show{opacity:1}
+.party{font-size:72px}
+.party span{display:inline-block;animation:hop .6s ease-in-out infinite alternate}
+.party span+span{animation-delay:.3s}
+@keyframes hop{to{transform:translateY(-16px) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="bubble" role="status" aria-live="polite"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+// =====================================================================
+//  설정: Firebase 콘솔의 웹 앱 설정(firebaseConfig)을 붙여넣으세요.
+//  null 이면 "테스트 모드" — 같은 기기, 같은 브라우저의 탭끼리만 연결됩니다.
+// =====================================================================
+const FIREBASE_CONFIG = null;
+/* 예시
+const FIREBASE_CONFIG = {
+  apiKey: "AIza...",
+  authDomain: "my-game.firebaseapp.com",
+  databaseURL: "https://my-game-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "my-game",
+  appId: "1:1234:web:abcd"
+};
+*/
+
+const SYMS = [['🐟','생선'],['🐭','쥐'],['🧶','털실'],['⭐','별'],['🌙','달'],['🍀','클로버']];
+const SYM_NAME = Object.fromEntries(SYMS);
+const CATS = {a:{emoji:'🐈',name:'치즈',color:'var(--a)'}, b:{emoji:'🐈‍⬛',name:'까망',color:'var(--b)'}};
+const EMOTES = ['야옹!','👍 좋아','❓ 뭐라고?','✋ 잠깐'];
+const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const other = r => r === 'a' ? 'b' : 'a';
+// Realtime Database는 배열을 객체로 돌려주거나 빈 배열을 지워버리므로 항상 배열로 맞춘다
+const arr = v => Array.isArray(v) ? v.filter(x => x != null) : v ? Object.keys(v).sort((x, y) => x - y).map(k => v[k]) : [];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const genRoom = () => Array.from({length: 4}, () => ALPHA[Math.floor(Math.random() * ALPHA.length)]).join('');
+function genCode() {
+  const p = SYMS.map(s => s[0]);
+  for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+  return p.slice(0, 4);
+}
+function setPath(o, path, v) {
+  const k = path.split('/'); let x = o;
+  for (let i = 0; i < k.length - 1; i++) { if (typeof x[k[i]] !== 'object' || x[k[i]] === null) x[k[i]] = {}; x = x[k[i]]; }
+  if (v === null) delete x[k.at(-1)]; else x[k.at(-1)] = v;
+}
+
+// ---------------------------------------------------------------------
+//  네트워크 계층: 같은 인터페이스로 Firebase / 로컬(테스트) 두 가지 구현
+//  transact(code, fn, create): fn이 undefined를 돌려주면 취소
+// ---------------------------------------------------------------------
+async function makeFirebaseNet(cfg) {
+  const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const {initializeApp} = await import(base + 'firebase-app.js');
+  const D = await import(base + 'firebase-database.js');
+  const db = D.getDatabase(initializeApp(cfg));
+  const ref = (c, p) => D.ref(db, 'rooms/' + c + (p ? '/' + p : ''));
+  const disc = new Map();
+  return {
+    kind: 'firebase',
+    async transact(c, fn, create = false) {
+      // 로컬 캐시가 비어 있으면 첫 호출이 null로 오므로, 그때는 null을 돌려 서버 값으로 다시 호출되게 한다
+      const res = await D.runTransaction(ref(c), cur => (cur === null && !create) ? null : fn(cur), {applyLocally: true});
+      return {committed: res.committed, value: res.snapshot.val()};
+    },
+    update: (c, patch) => D.update(ref(c), patch),
+    subscribe: (c, cb) => D.onValue(ref(c), s => cb(s.val())),
+    onConnected(cb) { D.onValue(D.ref(db, '.info/connected'), s => { if (s.val()) cb(); }); },
+    onDisconnect(c, path, v) { const od = D.onDisconnect(ref(c, path)); od.set(v); disc.set(c + path, od); },
+    clearDisconnects() { for (const od of disc.values()) od.cancel(); disc.clear(); },
+  };
+}
+
+function makeLocalNet() {
+  const bc = new BroadcastChannel('coop-escape');
+  const subs = new Map(), disc = new Map();
+  const key = c => 'coop-room-' + c;
+  const read = c => JSON.parse(localStorage.getItem(key(c)) || 'null');
+  const fire = c => queueMicrotask(() => subs.get(c)?.(read(c)));
+  const write = (c, v) => { localStorage.setItem(key(c), JSON.stringify(v)); bc.postMessage(c); fire(c); };
+  bc.onmessage = e => fire(e.data);
+  addEventListener('pagehide', () => {
+    for (const [c, path, v] of disc.values()) { const s = read(c); if (s) { setPath(s, path, v); write(c, s); } }
+  });
+  return {
+    kind: 'local',
+    async transact(c, fn, create = false) {
+      const cur = read(c);
+      if (cur === null && !create) return {committed: false, value: null};
+      const next = fn(cur);
+      if (next === undefined || next === null) return {committed: false, value: cur};
+      write(c, next); return {committed: true, value: next};
+    },
+    async update(c, patch) { const s = read(c); if (!s) return; for (const p in patch) setPath(s, p, patch[p]); write(c, s); },
+    subscribe(c, cb) { subs.set(c, cb); fire(c); return () => subs.delete(c); },
+    onConnected(cb) { cb(); },
+    onDisconnect(c, path, v) { disc.set(c + path, [c, path, v]); },
+    clearDisconnects() { disc.clear(); },
+  };
+}
+
+// ---------------------------------------------------------------------
+//  상태
+// ---------------------------------------------------------------------
+let net, room = null, me = null, S = null, unsub = null, holding = false, connectedHooked = false;
+const idStore = FIREBASE_CONFIG ? localStorage : sessionStorage; // 테스트 모드는 탭마다 다른 플레이어
+const myId = idStore.getItem('coop-id') || (() => { const v = 'p' + Math.random().toString(36).slice(2, 10); idStore.setItem('coop-id', v); return v; })();
+const app = document.getElementById('app');
+let lastPing = 0, lastFail = 0, shakeUntil = 0, syncTimer = null, lobbyMsg = '';
+
+function newRoom() {
+  return {stage: 0, code: genCode(), players: {a: {id: myId}}, online: {[myId]: true},
+    hold: {a: false, b: false}, passed: {a: false, b: false}, input: [], fails: 0, startedAt: 0, clearedAt: 0};
+}
+function toStage(cur, n) {
+  cur.stage = n; cur.hold = {a: false, b: false}; cur.input = [];
+  if (n === 4) cur.clearedAt = Date.now();
+  return cur;
+}
+const roleIn = s => s?.players?.a?.id === myId ? 'a' : s?.players?.b?.id === myId ? 'b' : null;
+
+// ---------------------------------------------------------------------
+//  방 만들기 / 들어가기 / 나가기
+// ---------------------------------------------------------------------
+async function createRoom() {
+  for (let i = 0; i < 5; i++) {
+    const code = genRoom();
+    const res = await net.transact(code, cur => cur ? undefined : newRoom(), true);
+    if (res.committed && roleIn(res.value)) return enter(code);
+  }
+  toast('방을 만들지 못했어요. 다시 시도해 주세요');
+}
+
+async function joinRoom(code) {
+  code = (code || '').toUpperCase().trim();
+  if (!/^[A-Z2-9]{4}$/.test(code)) return showLobby('방 코드는 영문·숫자 4글자예요');
+  let res;
+  try {
+    res = await net.transact(code, cur => {
+      const p = cur.players || {};
+      if (p.a?.id === myId || p.b?.id === myId) return cur;   // 재접속
+      if (p.b) return undefined;                              // 이미 두 명
+      cur.players = {...p, b: {id: myId}};
+      if (!cur.stage) { cur.stage = 1; cur.startedAt = Date.now(); }
+      return cur;
+    });
+  } catch (e) { return showLobby('연결에 실패했어요: ' + e.message); }
+  if (!res.value) return showLobby(`${code} 방을 찾을 수 없어요`);
+  if (!roleIn(res.value)) return showLobby('방이 가득 찼어요 (최대 2명)');
+  enter(code);
+}
+
+function enter(code) {
+  room = code; me = null; lastPing = Date.now(); lastFail = Date.now();
+  history.replaceState(null, '', '?room=' + code);
+  unsub?.();
+  unsub = net.subscribe(code, s => { S = s; render(); });
+  if (!connectedHooked) { connectedHooked = true; net.onConnected(() => room && me && presence()); }
+}
+
+function presence() {
+  net.clearDisconnects();
+  net.update(room, {[`online/${myId}`]: true});
+  net.onDisconnect(room, `online/${myId}`, false);
+  net.onDisconnect(room, `hold/${me}`, false);
+}
+
+function leave() {
+  if (room) {
+    net.clearDisconnects();
+    const patch = {[`online/${myId}`]: false};
+    if (me) patch[`hold/${me}`] = false;
+    net.update(room, patch);
+  }
+  history.replaceState(null, '', location.pathname);
+  showLobby();
+}
+
+function showLobby(msg = '') {
+  unsub?.(); unsub = null; room = null; me = null; S = null; lobbyMsg = msg;
+  clearTimeout(syncTimer); syncTimer = null;
+  paint(lobbyView());
+}
+
+// ---------------------------------------------------------------------
+//  게임 동작
+// ---------------------------------------------------------------------
+function holdStart() {
+  if (holding || !room) return;
+  holding = true; net.update(room, {[`hold/${me}`]: true});
+  navigator.vibrate?.(15);
+}
+function holdEnd() {
+  if (!holding) return;
+  holding = false; if (room && me) net.update(room, {[`hold/${me}`]: false});
+}
+addEventListener('pointerup', holdEnd);
+addEventListener('pointercancel', holdEnd);
+addEventListener('blur', holdEnd);
+document.addEventListener('visibilitychange', () => document.hidden && holdEnd());
+
+// 1단계: 둘 다 1.5초 동안 누르고 있으면 다음 단계
+function checkSync() {
+  const both = S?.stage === 1 && S.hold?.a && S.hold?.b;
+  if (both && !syncTimer) {
+    syncTimer = setTimeout(() => {
+      syncTimer = null;
+      if (S?.stage === 1 && S.hold?.a && S.hold?.b)
+        net.transact(room, cur => (cur.stage === 1 && cur.hold?.a && cur.hold?.b) ? toStage(cur, 2) : undefined);
+    }, 1500);
+  } else if (!both && syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+}
+
+function pressSym(sym) {
+  net.transact(room, cur => {
+    if (cur.stage !== 2 || roleIn(cur) !== 'b') return undefined;
+    const inp = arr(cur.input);
+    if (inp.length >= 4) return undefined;
+    inp.push(sym);
+    if (inp.length < 4) { cur.input = inp; return cur; }
+    if (inp.join() === arr(cur.code).join()) return toStage(cur, 3);
+    cur.fails = (cur.fails || 0) + 1; cur.failAt = Date.now(); cur.input = [];
+    return cur;
+  });
+}
+function eraseSym() {
+  net.transact(room, cur => {
+    if (cur.stage !== 2) return undefined;
+    const inp = arr(cur.input); inp.pop(); cur.input = inp; return cur;
+  });
+}
+
+// 3단계: 상대가 발판을 누르고 있을 때만 내 철문 통과 가능 (까망이 먼저, 그다음 치즈)
+function passGate() {
+  net.transact(room, cur => {
+    const r = roleIn(cur);
+    if (cur.stage !== 3 || !r || !cur.hold?.[other(r)] || cur.passed?.[r]) return undefined;
+    if (r === 'a' && !cur.passed?.b) return undefined;
+    cur.passed = {...cur.passed, [r]: true};
+    return (cur.passed.a && cur.passed.b) ? toStage(cur, 4) : cur;
+  });
+}
+
+function replay() {
+  net.transact(room, cur => {
+    if (cur.stage !== 4) return undefined;
+    const {a, b} = cur.players;
+    cur.players = {a: b, b: a};  // 역할 바꾸기
+    cur.code = genCode(); cur.fails = 0; cur.passed = {a: false, b: false};
+    cur.startedAt = Date.now(); cur.clearedAt = 0;
+    return toStage(cur, 1);
+  });
+}
+
+function sendPing(t) {
+  net.update(room, {ping: {from: me, t, ts: Date.now()}});
+  toast('보냄: ' + t);
+}
+
+async function share() {
+  const url = location.origin + location.pathname + '?room=' + room;
+  if (navigator.share) {
+    try { await navigator.share({title: '두 고양이 탈출', text: `같이 탈출하자! 방 코드 ${room}`, url}); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(url); toast('초대 링크를 복사했어요'); }
+  catch { prompt('이 링크를 친구에게 보내세요', url); }
+}
+
+// ---------------------------------------------------------------------
+//  알림 (상대 이모트, 토스트)
+// ---------------------------------------------------------------------
+let bubbleT, toastT;
+function bubble(text) {
+  const el = document.getElementById('bubble');
+  el.textContent = text; el.classList.add('show');
+  clearTimeout(bubbleT); bubbleT = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function toast(text) {
+  const el = document.getElementById('toast');
+  el.textContent = text; el.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+// ---------------------------------------------------------------------
+//  화면 그리기: HTML 문자열을 만들어 기존 DOM에 덮어 맞춘다(morph).
+//  버튼 요소가 유지되므로 꾹 누르는 중에도 화면이 갱신되고, 철문 애니메이션도 이어진다.
+// ---------------------------------------------------------------------
+function paint(html) {
+  const t = document.createElement('template'); t.innerHTML = html;
+  morphChildren(app, t.content);
+}
+function morphChildren(from, to) {
+  const a = [...from.childNodes], b = [...to.childNodes];
+  b.forEach((y, i) => {
+    const x = a[i];
+    if (!x) from.appendChild(y.cloneNode(true));
+    else if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName || x.dataset?.k !== y.dataset?.k) from.replaceChild(y.cloneNode(true), x);
+    else if (x.nodeType !== 1) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; }
+    else {
+      for (const at of [...x.attributes]) if (!y.hasAttribute(at.name)) x.removeAttribute(at.name);
+      for (const at of [...y.attributes]) if (x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value);
+      if ('disabled' in x) x.disabled = y.hasAttribute('disabled');
+      morphChildren(x, y);
+    }
+  });
+  for (let i = b.length; i < a.length; i++) a[i].remove();
+}
+
+function render() {
+  if (!room) return;
+  if (!S) return showLobby('방이 사라졌어요');
+  const r = roleIn(S);
+  if (!r) return showLobby('이 방에 더 이상 자리가 없어요');
+  if (r !== me) { me = r; holding = false; presence(); }
+
+  const p = S.ping;
+  if (p && p.ts > lastPing) { lastPing = p.ts; if (p.from !== me) { bubble(`${CATS[p.from].emoji} ${p.t}`); navigator.vibrate?.(40); } }
+  if (S.failAt && S.failAt > lastFail) {
+    lastFail = S.failAt; shakeUntil = Date.now() + 500; navigator.vibrate?.([60, 40, 60]);
+    setTimeout(render, 520);
+  }
+  checkSync();
+  paint(!S.stage ? waitingView() : S.stage === 4 ? clearView() : gameView());
+}
+
+function lobbyView() {
+  return `
+  <div class="hero"><span>🐈</span><span>🐈‍⬛</span></div>
+  <div class="center">
+    <h1>두 고양이 탈출</h1>
+    <p class="mute">각자 휴대폰으로 서로 다른 화면을 보면서,<br>말로 힘을 합쳐 방을 빠져나가는 2인 협동 퍼즐</p>
+  </div>
+  ${lobbyMsg ? `<div class="msg">${esc(lobbyMsg)}</div>` : ''}
+  <button class="btn primary" data-act="create">방 만들기</button>
+  <div class="or">또는 친구가 만든 방에 들어가기</div>
+  <form class="join" id="joinForm" autocomplete="off">
+    <input id="codeIn" maxlength="4" placeholder="코드" autocapitalize="characters" aria-label="방 코드 4글자">
+    <button class="btn" type="submit">들어가기</button>
+  </form>
+  <span class="mode">${net?.kind === 'firebase' ? '🌐 온라인 모드' : '🧪 테스트 모드: 같은 브라우저의 탭끼리만 연결돼요'}</span>`;
+}
+
+function waitingView() {
+  return `
+  <div class="hero"><span>${CATS[me].emoji}</span></div>
+  <div class="card center">
+    <h2>친구를 기다리는 중<span class="dots"></span></h2>
+    <p class="mute">친구에게 방 코드를 알려주세요</p>
+    <div class="room-code">${room}</div>
+    <button class="btn primary" data-act="share">🔗 초대 링크 보내기</button>
+  </div>
+  <p class="mute small center">두 사람에게 보이는 화면이 달라요. 같이 있거나 통화하면서 하세요.</p>
+  ${net.kind === 'local' ? `<p class="mute small center">🧪 테스트 모드: 이 브라우저에서 새 탭을 열고 코드 <b>${room}</b>로 들어오세요.</p>` : ''}
+  <button class="btn ghost" data-act="leave">나가기</button>`;
+}
+
+function header() {
+  const o = other(me), pid = S.players?.[o]?.id, on = pid && S.online?.[pid];
+  const steps = [1, 2, 3].map(n => `<i class="${S.stage > n ? 'done' : S.stage === n ? 'now' : ''}"></i>`).join('');
+  return `
+  <header>
+    <span class="chip">방 ${room}</span>
+    <span class="who" style="color:${CATS[me].color}">나 ${CATS[me].emoji} ${CATS[me].name}</span>
+    <span class="partner ${on ? 'on' : ''}">${CATS[o].emoji} ${CATS[o].name} <i title="${on ? '접속 중' : '연결 끊김'}"></i></span>
+  </header>
+  <div class="steps">${steps}</div>
+  ${pid && !on ? `<div class="warn">${CATS[o].name}의 연결이 끊겼어요. 같은 링크로 다시 들어오면 이어서 할 수 있어요.</div>` : ''}`;
+}
+
+const emoteBar = () => `<nav class="emotes" aria-label="상대에게 신호 보내기">${EMOTES.map(t => `<button data-act="ping" data-t="${t}">${t}</button>`).join('')}</nav>`;
+
+function holdButton(label, sub) {
+  const on = !!S.hold?.[me];
+  return `<button class="hold ${me} ${on ? 'on' : ''}" data-hold aria-pressed="${on}">
+    <span>${on ? '누르는 중…' : label}<small>${sub}</small></span></button>`;
+}
+
+function gameView() {
+  const o = other(me), st = S.stage;
+  let body = '';
+  if (st === 1) {
+    const both = S.hold?.a && S.hold?.b;
+    body = `
+    <div class="card" data-k="s1">
+      <div class="stage-tag">1단계</div>
+      <h2>기계 깨우기</h2>
+      <p>낡은 탈출 기계가 잠들어 있어요. 둘이 <b>동시에</b> 발바닥 버튼을 꾹 누르고 있어야 깨어나요.</p>
+      <div class="duo">
+        ${['a', 'b'].map(r => `<div class="paw ${S.hold?.[r] ? 'on' : ''}"><b>🐾</b>${CATS[r].name}${r === me ? ' (나)' : ''}</div>`).join('')}
+      </div>
+      <div class="meter ${both ? 'run' : ''}"><i></i></div>
+      ${holdButton('🐾 꾹 누르기', '손을 떼면 안 돼요')}
+    </div>`;
+  } else if (st === 2) {
+    const code = arr(S.code), inp = arr(S.input);
+    const slots = `<div class="slots ${Date.now() < shakeUntil ? 'shake' : ''}">${[0, 1, 2, 3].map(i => inp[i]
+      ? `<div class="sym">${inp[i]}</div>` : `<div class="sym empty">·</div>`).join('')}</div>`;
+    const fails = S.fails ? `<span class="mute small">틀린 횟수 ${S.fails}</span>` : '<span></span>';
+    body = me === 'a' ? `
+    <div class="card" data-k="s2a">
+      <div class="stage-tag">2단계</div>
+      <h2>암호 자물쇠</h2>
+      <p>까망이 방의 자물쇠 암호가 <b>나에게만</b> 보여요. 순서대로 까망이에게 말로 알려주세요.</p>
+      <div class="code">${code.map((s, i) => `<div class="sym">${s}<small>${i + 1}. ${SYM_NAME[s]}</small></div>`).join('')}</div>
+      <p class="mute small">까망이가 지금까지 누른 것</p>
+      ${slots}
+      <div class="row">${fails}</div>
+    </div>` : `
+    <div class="card" data-k="s2b">
+      <div class="stage-tag">2단계</div>
+      <h2>암호 자물쇠</h2>
+      <p>자물쇠 암호는 <b>치즈만</b> 알아요. 치즈가 불러주는 순서대로 누르세요.</p>
+      ${slots}
+      <div class="keypad">${SYMS.map(([s, n]) => `<button class="key" data-act="sym" data-s="${s}">${s}<small>${n}</small></button>`).join('')}</div>
+      <div class="row">${fails}<button class="btn" style="width:auto;padding:10px 16px" data-act="erase" ${inp.length ? '' : 'disabled'}>⌫ 지우기</button></div>
+    </div>`;
+  } else if (st === 3) {
+    const passedB = !!S.passed?.b;
+    const gate = (r, open) => `<div class="gate ${open ? 'open' : ''}"><span class="lbl">${CATS[r].name}의 철문 · ${open ? '열림' : '닫힘'}</span><span class="cat">${CATS[r].emoji}</span><div class="bars"></div></div>`;
+    const status = (r, open) => `<div class="status ${open ? 'ok' : ''}">${CATS[r].emoji} ${CATS[r].name}의 철문: ${open ? '열려 있어요!' : '닫혀 있어요'}</div>`;
+    // 내 차례가 "발판 누르기"인지 "철문 통과"인지
+    const myTurnToHold = (me === 'a' && !passedB) || (me === 'b' && passedB);
+    let intro, main;
+    if (me === 'a' && !passedB) {
+      intro = '발판을 꾹 누르고 있는 동안만 <b>까망이 쪽 철문</b>이 열려요. 까망이가 빠져나갈 때까지 버텨 주세요!';
+      main = status('b', S.hold?.a) + holdButton('발판 밟기', '까망이 철문이 열려요');
+    } else if (me === 'b' && !passedB) {
+      intro = '치즈가 발판을 밟고 있는 동안만 철문이 열려요. 열리면 재빨리 통과!';
+      main = gate('b', S.hold?.a) + `<button class="btn primary" data-act="pass" ${S.hold?.a ? '' : 'disabled'}>🏃 철문 통과하기</button>`;
+    } else if (me === 'b') {
+      intro = '빠져나왔어요! 이번엔 바깥 발판을 꾹 눌러서 <b>치즈 쪽 철문</b>을 열어 주세요.';
+      main = status('a', S.hold?.b) + holdButton('발판 밟기', '치즈 철문이 열려요');
+    } else {
+      intro = '까망이가 밖으로 나갔어요! 까망이가 발판을 밟아 주면 철문이 열려요.';
+      main = gate('a', S.hold?.b) + `<button class="btn primary" data-act="pass" ${S.hold?.b ? '' : 'disabled'}>🏃 철문 통과하기</button>`;
+    }
+    body = `
+    <div class="card" data-k="s3${me}${passedB ? 1 : 0}${myTurnToHold ? 'h' : 'p'}">
+      <div class="stage-tag">3단계</div>
+      <h2>철문 탈출</h2>
+      <p>${intro}</p>
+      ${main}
+    </div>`;
+  }
+  return header() + body + emoteBar();
+}
+
+function clearView() {
+  const sec = Math.max(0, Math.round(((S.clearedAt || Date.now()) - (S.startedAt || Date.now())) / 1000));
+  const t = `${Math.floor(sec / 60)}분 ${sec % 60}초`;
+  return header() + `
+  <div class="card center" data-k="clear">
+    <div class="party"><span>🐈</span><span>🐈‍⬛</span></div>
+    <h2>탈출 성공!</h2>
+    <p>걸린 시간 <b>${t}</b> · 틀린 암호 <b>${S.fails || 0}번</b></p>
+    <p class="mute small">다시 하면 역할이 바뀌고 암호도 새로 정해져요.</p>
+    <p><button class="btn primary" data-act="replay">🔁 역할 바꿔서 한 번 더</button></p>
+    <button class="btn ghost" data-act="leave">처음으로</button>
+  </div>` + emoteBar();
+}
+
+// ---------------------------------------------------------------------
+//  입력
+// ---------------------------------------------------------------------
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const act = b.dataset.act;
+  if (act === 'create') createRoom();
+  else if (act === 'share') share();
+  else if (act === 'leave') leave();
+  else if (act === 'sym') pressSym(b.dataset.s);
+  else if (act === 'erase') eraseSym();
+  else if (act === 'pass') passGate();
+  else if (act === 'replay') replay();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('.emotes [data-act=ping]'); if (b) sendPing(b.dataset.t);
+});
+app.addEventListener('submit', e => { e.preventDefault(); joinRoom(document.getElementById('codeIn').value); });
+app.addEventListener('pointerdown', e => { if (e.target.closest('[data-hold]')) { e.preventDefault(); holdStart(); } });
+app.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold]')) e.preventDefault(); });
+app.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.closest('[data-hold]')) { e.preventDefault(); if (!e.repeat) holdStart(); } });
+app.addEventListener('keyup', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.closest('[data-hold]')) holdEnd(); });
+
+// ---------------------------------------------------------------------
+//  시작
+// ---------------------------------------------------------------------
+(async () => {
+  try { net = FIREBASE_CONFIG ? await makeFirebaseNet(FIREBASE_CONFIG) : makeLocalNet(); }
+  catch (e) { net = makeLocalNet(); return showLobby('Firebase에 연결하지 못해 테스트 모드로 시작했어요: ' + e.message); }
+  const q = new URLSearchParams(location.search).get('room');
+  if (q) joinRoom(q); else showLobby();
+})();
+</script>
+</body>
+</html>
