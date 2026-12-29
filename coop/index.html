@@ -52,7 +52,7 @@ header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
 .partner{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--mute)}
 .partner i{width:9px;height:9px;border-radius:50%;background:var(--bad)}
 .partner.on i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
-.steps{display:flex;gap:6px}
+.steps{display:flex;gap:3px}
 .steps i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}
 .steps i.done{background:var(--ok)}
 .steps i.now{background:var(--gold)}
@@ -182,6 +182,82 @@ header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
 .rules{margin:10px 0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:15px}
 .rules li{background:#1b1528;border-radius:12px;padding:8px 10px}
 
+/* 11단계 */
+.prices{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.prices div{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:14px;background:#1b1528;font-size:30px}
+.prices b{font:700 24px system-ui;color:var(--gold)}
+.expr{display:flex;justify-content:center;align-items:center;gap:4px;font-size:34px;margin:12px 0;flex-wrap:wrap}
+.expr .op{font:700 26px system-ui;color:var(--mute);padding:0 2px}
+.answer{min-height:56px;margin:8px auto;max-width:200px;border-radius:14px;background:#1b1528;border:2px solid var(--line);display:grid;place-items:center;font:700 30px ui-monospace,monospace;letter-spacing:.1em}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.numpad button{padding:12px 0;border-radius:14px;background:#3d3256;border:1px solid var(--line);box-shadow:0 3px 0 #1c1629;font-size:22px;font-weight:700}
+.numpad button.go{background:linear-gradient(180deg,#ffbb6b,var(--a));color:#3a1d00}
+/* 12단계 */
+.clue{background:#1b1528;border:1px solid var(--gold);border-radius:14px;padding:10px 12px;margin:10px 0;font-size:16px}
+.dials{display:flex;gap:12px;justify-content:center;margin:12px 0}
+.dial{flex:1;max-width:150px;text-align:center;padding:10px;border-radius:18px;background:#1b1528;border:2px solid var(--line)}
+.dial.mine{border-color:currentColor}
+.dial .num{font:700 48px/1.1 ui-monospace,monospace;color:var(--ink)}
+.dial .pm{display:flex;gap:8px;justify-content:center;margin-top:6px}
+.dial .pm button{width:48px;height:44px;border-radius:12px;background:#3d3256;font-size:22px;font-weight:700;color:var(--ink)}
+/* 13단계 */
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.mem button{aspect-ratio:1;border-radius:14px;background:linear-gradient(135deg,#5b4a85,#3b2f58);border:2px solid var(--line);font-size:clamp(24px,8vw,34px);line-height:1}
+.mem button:disabled{opacity:1}
+.mem button.open{background:#f6f1ff;border-color:var(--gold)}
+.mem button.peek{background:#4a3d6b;border-color:var(--gold)}
+.mem button.got{background:rgba(95,214,138,.18);border-color:var(--ok)}
+/* 14단계 */
+.clues{list-style:none;padding:0;margin:10px 0;display:flex;flex-direction:column;gap:6px}
+.clues li{background:#1b1528;border-left:4px solid var(--gold);border-radius:10px;padding:8px 12px;font-size:15px}
+.line5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+.line5>*{display:flex;flex-direction:column;align-items:center;justify-content:center;height:76px;border-radius:14px;background:#1b1528;border:2px dashed var(--line);font-size:30px;line-height:1}
+.line5 small{font-size:11px;color:var(--mute);margin-top:6px}
+/* 15·16단계 판 */
+.board{display:grid;gap:4px;margin:12px auto;max-width:340px}
+.board .c{aspect-ratio:1;border-radius:8px;background:#1b1528;display:grid;place-items:center;font-size:clamp(18px,6vw,26px);line-height:1;border:2px solid transparent}
+.board .g{display:grid;place-items:center;font-size:20px}
+.board .slotc{border:2px dashed #9a8fb5;font:700 30px/1 system-ui;color:#dfe8ff}
+.board .ray{background:rgba(255,80,80,.3);box-shadow:inset 0 0 12px rgba(255,80,80,.9)}
+.board .tgt{background:rgba(255,213,77,.18)}
+.pipe{position:relative;aspect-ratio:1;border-radius:8px;background:#1b1528;border:2px solid transparent;padding:0}
+.pipe:disabled{opacity:1;cursor:default}
+.pipe i{position:absolute;background:#8d84a3}
+.pipe .k{left:36%;top:36%;width:28%;height:28%;border-radius:4px}
+.pipe .n{left:36%;top:0;width:28%;height:50%}
+.pipe .s{left:36%;bottom:0;width:28%;height:50%}
+.pipe .e{top:36%;right:0;height:28%;width:50%}
+.pipe .w{top:36%;left:0;height:28%;width:50%}
+.pipe.wet i{background:#4fb3ff}
+.pipe.own-a{border-color:rgba(255,169,77,.55)}
+.pipe.own-b{border-color:rgba(142,162,255,.55)}
+/* 17단계 */
+.sudoku{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:300px;margin:12px auto}
+.sudoku .box{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.08)}
+.sudoku .c{aspect-ratio:1;border-radius:10px;background:#1b1528;font-size:28px;line-height:1;border:2px solid var(--line);display:grid;place-items:center}
+.sudoku .c.given{background:rgba(255,213,77,.15);border-color:var(--gold)}
+.sudoku .c.locked{background:#2a2238;font-size:18px}
+/* 18단계 */
+.slide{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:270px;margin:12px auto}
+.slide>*{aspect-ratio:1;border-radius:14px}
+.slide button{background:linear-gradient(180deg,#6f5ca0,#4a3b70);font:400 36px Jua,system-ui;box-shadow:0 4px 0 #1c1629}
+.slide button.ok{background:linear-gradient(180deg,#6fd69a,#3fa96a)}
+.slide .blank{border:2px dashed var(--line)}
+.mydir{text-align:center;font:400 22px Jua,system-ui}
+/* 19단계 */
+.fishes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.fishes>*{padding:8px 0;border-radius:14px;background:#1b1528;border:3px solid var(--line);font-size:28px;line-height:1.1;text-align:center}
+.fishes small{display:block;font:700 12px system-ui;color:var(--mute)}
+.fishes .L{border-color:var(--a)}
+.fishes .R{border-color:var(--b)}
+.fishes .sel{box-shadow:0 0 0 3px var(--gold);background:rgba(255,213,77,.15)}
+.log{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.log li{background:#1b1528;border-radius:12px;padding:8px 10px;font-size:14px}
+.log li b{color:var(--gold)}
+/* 20단계 */
+.sub{font:400 18px Jua,system-ui;margin:14px 0 4px}
+.done-box{padding:16px;border-radius:14px;background:rgba(95,214,138,.15);color:var(--ok);text-align:center;font-weight:700}
+
 /* 이모트, 말풍선 */
 .emotes{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(10,8,16,.9) 35%)}
 .emotes button{padding:10px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--line);font-size:14px;font-weight:700;white-space:nowrap}
@@ -236,9 +312,11 @@ const DOOR = {R: '빨간', U: '파란'};
 const EV = {wall: '쿵! 벽이에요', door: '쿵! 문이 잠겨 있어요', fall: '풍덩! 구덩이에 빠져서 처음으로',
   fish: '🐟 생선을 찾았어요! 이제 출구로!', nofish: '출구는 생선을 찾아야 열려요',
   good: '좋아요! 다음 판', miss: '앗, 틀렸어요! 다시 해 봐요', restart: '앗, 틀린 색! 처음부터 다시',
-  boom: '찰칵! 틀린 줄이에요. 새 쥐덫으로 다시', time: '⏰ 시간 초과! 새 쥐덫으로 다시'};
-const BAD_EV = ['wall', 'door', 'fall', 'nofish', 'miss', 'restart', 'boom', 'time'];
-const LAST = 10, CLEAR = LAST + 1;   // 마지막 퍼즐 단계, 그다음은 탈출 성공 화면
+  boom: '찰칵! 틀린 줄이에요. 새 쥐덫으로 다시', time: '⏰ 시간 초과! 새 쥐덫으로 다시',
+  pair: '🎉 짝을 찾았어요!', nopair: '짝이 아니에요. 본 그림을 기억해 두세요!', reset: '기회를 다 썼어요! 카드를 새로 섞어요',
+  wrongfish: '앗, 그 생선이 아니에요! 생선을 새로 섞어요', half: '✅ 쥐덫 하나 해제!'};
+const BAD_EV = ['wall', 'door', 'fall', 'nofish', 'miss', 'restart', 'boom', 'time', 'reset', 'wrongfish'];
+const LAST = 20, CLEAR = LAST + 1;   // 마지막 퍼즐 단계, 그다음은 탈출 성공 화면
 // 5단계: 같은 그림 찾기
 const PICS = ['🍎', '🎈', '🔔', '🎁', '🌵', '🍩', '🚗', '⚓', '🎸', '🌈', '🍄', '🦋', '☂️', '🧀', '🚀', '🐢', '🍉', '👑'];
 // 6단계: 생선 저울 (추 1·2·4·8kg 조합으로 5~15kg 어떤 무게든 맞출 수 있다)
@@ -260,6 +338,91 @@ function wireAnswer(w) {
   return 0;
 }
 const TRAP_MS = 60000;
+// 11단계: 과일 계산 (식 속 숫자는 과일 번호)
+const FRUITS = [['🍎', '사과'], ['🍌', '바나나'], ['🍇', '포도'], ['🍓', '딸기']];
+const EXPRS = ['0+1-2', '0*1+2', '(0+1)*2-3'];
+const OPS = {'+': '+', '-': '−', '*': '×', '(': '(', ')': ')'};
+// 14단계: 동물 줄 세우기
+const ANIMALS = [['🐶', '강아지'], ['🐱', '고양이'], ['🐰', '토끼'], ['🐻', '곰'], ['🐷', '돼지']];
+// 받침에 따라 조사 고르기 (곰은/강아지는, 곰과/강아지와)
+const hasBatchim = w => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; };
+const AN = (i, a, b) => `${ANIMALS[i][0]}${ANIMALS[i][1]}${a ? (hasBatchim(ANIMALS[i][1]) ? a : b) : ''}`;
+function perms(n) { const out = []; const go = (a, rest) => rest.length ? rest.forEach((x, i) => go([...a, x], rest.filter((_, j) => j !== i))) : out.push(a); go([], [...Array(n).keys()]); return out; }
+const PERM5 = perms(5);
+function clueOk(c, line) {  // line[자리] = 동물
+  const at = x => line.indexOf(x);
+  switch (c.k) {
+    case 'adjR': return at(c.y) === at(c.x) + 1;
+    case 'left': return at(c.x) < at(c.y);
+    case 'apart': return Math.abs(at(c.x) - at(c.y)) > 1;
+    case 'noend': return at(c.x) > 0 && at(c.x) < line.length - 1;
+    case 'notat': return at(c.x) !== c.n;
+    case 'at': return at(c.x) === c.n;
+  }
+}
+function clueText(c) {
+  switch (c.k) {
+    case 'adjR': return `${AN(c.y, '은', '는')} ${AN(c.x)} <b>바로 오른쪽</b>에 있어요`;
+    case 'left': return `${AN(c.x, '은', '는')} ${AN(c.y)}보다 <b>왼쪽</b>에 있어요`;
+    case 'apart': return `${AN(c.x, '과', '와')} ${AN(c.y, '은', '는')} <b>붙어 있지 않아요</b>`;
+    case 'noend': return `${AN(c.x, '은', '는')} <b>양쪽 끝이 아니에요</b>`;
+    case 'notat': return `${AN(c.x, '은', '는')} <b>${c.n + 1}번째가 아니에요</b>`;
+    case 'at': return `${AN(c.x, '은', '는')} <b>${c.n + 1}번째</b>예요`;
+  }
+}
+// 15단계: 거울과 빛 (5x5, 왼쪽에서 오른쪽으로 쏜다). 1 = ／, 2 = ＼
+const MIRROR = ['', '／', '＼'];
+function trace(m, rocks, L) {
+  let r = L, c = 0, dr = 0, dc = 1, refl = 0; const path = [];
+  for (let k = 0; k < 80 && r >= 0 && r < 5 && c >= 0 && c < 5; k++) {
+    const i = r * 5 + c; if (rocks.includes(i)) break;
+    path.push({i, refl});
+    if (m[i] === 1) { [dr, dc] = [-dc, -dr]; refl++; } else if (m[i] === 2) { [dr, dc] = [dc, dr]; refl++; }
+    r += dr; c += dc;
+  }
+  return path;
+}
+// 16단계: 파이프 (비트 N1 E2 S4 W8), 왼쪽 두 열은 치즈, 오른쪽 두 열은 까망
+const DIRS = [[1, -1, 0, 4], [2, 0, 1, 8], [4, 1, 0, 1], [8, 0, -1, 2]];  // [비트, dr, dc, 반대쪽 비트]
+const rotBits = m => ((m << 1) | (m >> 3)) & 15;
+const pipeOwner = i => i % 4 < 2 ? 'a' : 'b';
+function flow(m, r0) {  // 💧에서 이어진 칸들
+  const seen = new Set(); if (!(m[r0 * 4] & 8)) return seen;
+  const q = [r0 * 4]; seen.add(r0 * 4);
+  while (q.length) {
+    const i = q.shift(), r = Math.floor(i / 4), c = i % 4;
+    for (const [bit, dr, dc, back] of DIRS) {
+      const rr = r + dr, cc = c + dc, j = rr * 4 + cc;
+      if (!(m[i] & bit) || rr < 0 || rr > 3 || cc < 0 || cc > 3 || seen.has(j) || !(m[j] & back)) continue;
+      seen.add(j); q.push(j);
+    }
+  }
+  return seen;
+}
+const pipesDone = p => { const m = arr(p.m), w = flow(m, p.r0), e = p.r1 * 4 + 3; return w.has(e) && (m[e] & 2); };
+// 17단계: 4x4 그림 스도쿠 (288가지를 미리 모두 만든다)
+const SUDO = (() => {
+  const out = [], g = Array(16).fill(-1);
+  const ok = (i, v) => { const r = Math.floor(i / 4), c = i % 4, br = r - r % 2, bc = c - c % 2;
+    for (let k = 0; k < 4; k++) if (g[r * 4 + k] === v || g[k * 4 + c] === v) return false;
+    for (let y = br; y < br + 2; y++) for (let x = bc; x < bc + 2; x++) if (g[y * 4 + x] === v) return false; return true; };
+  const go = i => { if (i === 16) return out.push([...g]); for (let v = 0; v < 4; v++) if (ok(i, v)) { g[i] = v; go(i + 1); g[i] = -1; } };
+  go(0); return out;
+})();
+const SUDO_SYMS = ['🐟', '🐭', '🧶', '⭐'];
+const BOXES = [[0, 1, 4, 5], [2, 3, 6, 7], [8, 9, 12, 13], [10, 11, 14, 15]];
+// 20단계: 까망이 쥐덫 규칙 (치즈 쥐덫은 10단계 규칙 그대로)
+const RULES_B = ['전선이 3개면 → <b>가운데 줄</b>', '아니고, 첫 번째 줄과 마지막 줄이 같은 색이면 → <b>두 번째 줄</b>',
+  '아니고, 노란 줄이 빨간 줄보다 많으면 → <b>마지막 노란 줄</b>', '아니고, 검은 줄이 있으면 → <b>첫 번째 검은 줄</b>', '모두 아니면 → <b>끝에서 두 번째 줄</b>'];
+function wireAnswerB(w) {
+  const cnt = x => w.filter(v => v === x).length;
+  if (w.length === 3) return 1;
+  if (w[0] === w.at(-1)) return 1;
+  if (cnt('y') > cnt('r')) return w.lastIndexOf('y');
+  if (w.includes('k')) return w.indexOf('k');
+  return w.length - 2;
+}
+const TWIN_MS = 90000;
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const other = r => r === 'a' ? 'b' : 'a';
 // Realtime Database는 배열을 객체로 돌려주거나 빈 배열을 지워버리므로 항상 배열로 맞춘다
@@ -291,6 +454,108 @@ function genPuzzle(n) {  // 5~10단계 퍼즐 상태는 cur.p 한 곳에 둔다
     return {b, moves: 0};
   }
   if (n === 10) return newTrap(1);
+  if (n === 11) return genCalc(1);
+  if (n === 12) return genDial(1);
+  if (n === 13) { const pics = shuffle(PICS).slice(0, 8); return {cards: shuffle([...pics, ...pics]), got: Array(16).fill(false), turn: 'a', by: 'a', open: [], left: 14}; }
+  if (n === 14) return genOrder();
+  if (n === 15) return genLaser();
+  if (n === 16) return genPipes();
+  if (n === 17) return genSudoku();
+  if (n === 18) return genSlide();
+  if (n === 19) return {h: rnd(8), pan: Array(8).fill(0), log: [], left: 2};
+  if (n === 20) return {wa: wires(3 + rnd(3)), wb: wires(3 + rnd(4)), da: false, db: false, deadline: Date.now() + TWIN_MS};
+}
+const wires = len => Array.from({length: len}, () => 'ruywk'[rnd(5)]);
+function genCalc(round) {
+  for (;;) {
+    const vals = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4), e = EXPRS[round - 1];
+    const ans = Function('return ' + e.replace(/\d/g, d => vals[d]))();
+    if (ans >= 0) return {round, vals, e, ans, input: ''};
+  }
+}
+function genDial(round) {  // x = 치즈 숫자, y = 까망 숫자. 두 단서를 합쳐야 답이 하나로 정해진다
+  let x, y, ca, cb;
+  if (round === 1) { y = 1 + rnd(8); x = y + 1 + rnd(9 - y); ca = `두 숫자를 더하면 <b>${x + y}</b>`; cb = `치즈 숫자가 까망 숫자보다 <b>${x - y}</b> 커요`; }
+  else if (round === 2) { y = 1 + rnd(8); x = y + 1 + rnd(9 - y); ca = `두 숫자를 곱하면 <b>${x * y}</b>`; cb = `두 숫자를 더하면 <b>${x + y}</b>, 그리고 치즈 숫자가 더 커요`; }
+  else { y = 1 + rnd(5); x = 2 * y - 1; ca = `치즈 숫자는 까망 숫자의 <b>2배보다 1 작아요</b>`; cb = `두 숫자를 더하면 <b>${x + y}</b>`; }
+  return {round, x, y, ca, cb, da: 0, db: 0};
+}
+function genOrder() {
+  const ans = PERM5[rnd(PERM5.length)], at = x => ans.indexOf(x), cands = [];
+  for (let x = 0; x < 5; x++) {
+    for (let y = 0; y < 5; y++) if (x !== y) {
+      if (at(y) === at(x) + 1) cands.push({k: 'adjR', x, y});
+      if (at(x) < at(y)) cands.push({k: 'left', x, y});
+      if (x < y && Math.abs(at(x) - at(y)) > 1) cands.push({k: 'apart', x, y});
+    }
+    if (at(x) > 0 && at(x) < 4) cands.push({k: 'noend', x});
+    for (let n = 0; n < 5; n++) if (at(x) !== n) cands.push({k: 'notat', x, n});
+    cands.push({k: 'at', x, n: at(x)});
+  }
+  const list = shuffle(cands.filter(c => c.k !== 'at')).concat(shuffle(cands.filter(c => c.k === 'at')));
+  let clues = [], sols = PERM5;
+  for (const c of list) { const next = sols.filter(l => clueOk(c, l)); if (next.length < sols.length) { clues.push(c); sols = next; if (sols.length === 1) break; } }
+  for (let i = clues.length - 1; i >= 0; i--) {  // 없어도 답이 하나로 정해지는 단서는 뺀다
+    const rest = clues.filter((_, j) => j !== i);
+    if (PERM5.filter(l => rest.every(c => clueOk(c, l))).length === 1) clues = rest;
+  }
+  clues = shuffle(clues);
+  return {ans, ca: clues.filter((_, i) => i % 2 === 0), cb: clues.filter((_, i) => i % 2 === 1), line: [-1, -1, -1, -1, -1]};
+}
+function genLaser() {
+  for (;;) {
+    const L = rnd(5), start = L * 5;
+    const allowed = shuffle([...Array(25).keys()].filter(i => i !== start)).slice(0, 6);
+    const sol = Array(25).fill(0); allowed.forEach(i => sol[i] = 1 + rnd(2));
+    const path = trace(sol, [], L), straight = trace(Array(25).fill(0), [], L).map(e => e.i);
+    const cands = path.filter(e => e.refl >= 2 && !allowed.includes(e.i) && !straight.includes(e.i));
+    if (!cands.length) continue;
+    const target = cands[rnd(cands.length)].i, used = path.map(e => e.i);
+    const rocks = shuffle([...Array(25).keys()].filter(i => !used.includes(i) && !allowed.includes(i) && i !== start)).slice(0, 3);
+    return {L, allowed, rocks, target, m: Array(25).fill(0)};
+  }
+}
+function genPipes() {
+  for (;;) {
+    const r0 = rnd(4), r1 = rnd(4); let path = null;
+    const walk = (i, seen) => {  // 무작위 길 찾기
+      if (i === r1 * 4 + 3) return [i];
+      const r = Math.floor(i / 4), c = i % 4;
+      for (const [, dr, dc] of shuffle(DIRS)) { const rr = r + dr, cc = c + dc, j = rr * 4 + cc;
+        if (rr < 0 || rr > 3 || cc < 0 || cc > 3 || seen.has(j)) continue;
+        seen.add(j); const rest = walk(j, seen); if (rest) return [i, ...rest]; }
+      return null;
+    };
+    path = walk(r0 * 4, new Set([r0 * 4]));
+    if (!path || path.length < 7) continue;
+    const m = Array.from({length: 16}, () => [5, 10, 3, 6, 12, 9][rnd(6)]);
+    const side = (a, b) => DIRS.find(([, dr, dc]) => Math.floor(a / 4) + dr === Math.floor(b / 4) && a % 4 + dc === b % 4)[0];
+    path.forEach((i, k) => { m[i] = (k ? side(i, path[k - 1]) : 8) | (k < path.length - 1 ? side(i, path[k + 1]) : 2); });
+    for (let i = 0; i < 16; i++) for (let t = rnd(4); t > 0; t--) m[i] = rotBits(m[i]);
+    const p = {r0, r1, m};
+    if (!pipesDone(p)) return p;
+  }
+}
+function genSudoku() {
+  const sol = SUDO[rnd(SUDO.length)];
+  let given = [], left = SUDO;
+  for (const i of shuffle([...Array(16).keys()])) {
+    const next = left.filter(g => g[i] === sol[i]);
+    if (next.length < left.length) { given.push(i); left = next; if (left.length === 1) break; }
+  }
+  given = shuffle(given);
+  return {sol, ga: given.filter((_, k) => k % 2 === 0), gb: given.filter((_, k) => k % 2 === 1), fill: Array(16).fill(-1)};
+}
+function genSlide() {
+  for (;;) {
+    const b = [1, 2, 3, 4, 5, 6, 7, 8, 0]; let z = 8, prev = -1;
+    for (let k = 0; k < 18; k++) {
+      const r = Math.floor(z / 3), c = z % 3;
+      const nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([y, x]) => y >= 0 && y < 3 && x >= 0 && x < 3).map(([y, x]) => y * 3 + x).filter(j => j !== prev);
+      const j = nb[rnd(nb.length)]; [b[z], b[j]] = [b[j], b[z]]; prev = z; z = j;
+    }
+    if (b.some((v, i) => v !== [1, 2, 3, 4, 5, 6, 7, 8, 0][i])) return {b, moves: 0};
+  }
 }
 function findCell(m, ch) { for (let r = 0; r < m.length; r++) { const c = m[r].indexOf(ch); if (c >= 0) return {r, c}; } }
 function setPath(o, path, v) {
@@ -588,21 +853,145 @@ function tapLight(i) {  // 9단계: 자기 칸만 누를 수 있다. 다 꺼지�
 function cutWire(i) {  // 10단계: 치즈가 전선을 자른다
   act(10, 'a', (cur, p) => {
     if (i !== wireAnswer(arr(p.w))) { cur.p = newTrap(p.round); missed(cur, 'boom'); return cur; }
-    if (p.round >= 2) return toStage(cur, CLEAR);
+    if (p.round >= 2) return toStage(cur, 11);
     cur.p = newTrap(p.round + 1); evt(cur, 'good'); return cur;
   });
 }
 let timedOut = 0;
-function trapTimeout() {  // 10단계: 시간이 지나면 새 쥐덫 (두 폰이 동시에 해도 한 번만 적용된다)
+function trapTimeout() {  // 10·20단계: 시간이 지나면 새 쥐덫 (두 폰이 동시에 해도 한 번만 적용된다)
   if (timedOut === S.p.deadline) return;
   timedOut = S.p.deadline;
-  act(10, null, (cur, p) => { if (Date.now() < p.deadline) return undefined; cur.p = newTrap(p.round); missed(cur, 'time'); return cur; });
+  const st = S.stage;
+  act(st, null, (cur, p) => {
+    if (Date.now() < p.deadline) return undefined;
+    if (st === 10) cur.p = newTrap(p.round);
+    else { if (!p.da) p.wa = wires(3 + rnd(3)); if (!p.db) p.wb = wires(3 + rnd(4)); p.deadline = Date.now() + TWIN_MS; }
+    missed(cur, 'time'); return cur;
+  });
 }
 setInterval(() => {
-  if (!room || S?.stage !== 10 || !S.p) return;
+  if (!room || (S?.stage !== 10 && S?.stage !== 20) || !S.p) return;
   if (Date.now() > S.p.deadline + 300) trapTimeout();
   render();
 }, 500);
+
+// ----- 11~20단계 동작
+function calcKey(k) {  // 11단계: 까망이가 답을 입력
+  act(11, 'b', (cur, p) => {
+    if (k === 'del') { p.input = (p.input || '').slice(0, -1); return cur; }
+    if (k !== 'ok') { if ((p.input || '').length >= 3) return undefined; p.input = (p.input || '') + k; return cur; }
+    if (Number(p.input) !== p.ans || p.input === '' || p.input == null) { p.input = ''; missed(cur); return cur; }
+    if (p.round >= 3) return toStage(cur, 12);
+    cur.p = genCalc(p.round + 1); evt(cur, 'good'); return cur;
+  });
+}
+function turnDial(d) {  // 12단계: 내 다이얼만 돌린다
+  act(12, null, (cur, p, r) => { const k = 'd' + r; p[k] = ((p[k] || 0) + d + 10) % 10; return cur; });
+}
+function unlockDial() {
+  act(12, null, (cur, p) => {
+    if ((p.da || 0) !== p.x || (p.db || 0) !== p.y) { missed(cur); return cur; }
+    if (p.round >= 3) return toStage(cur, 13);
+    cur.p = genDial(p.round + 1); evt(cur, 'good'); return cur;
+  });
+}
+function flipCard(i) {  // 13단계: 차례인 사람이 카드를 뒤집는다. 그림은 뒤집은 사람에게만 보인다
+  act(13, null, (cur, p, r) => {
+    const got = arr(p.got), cards = arr(p.cards); let open = arr(p.open);
+    if (r !== p.turn || got[i]) return undefined;
+    if (open.length >= 2) open = [];
+    if (open.includes(i)) return undefined;
+    open.push(i); p.by = r;
+    if (open.length === 2) {
+      const [x, y] = open;
+      if (cards[x] === cards[y]) {
+        got[x] = got[y] = true; p.got = got; open = []; evt(cur, 'pair');
+        if (got.every(Boolean)) return toStage(cur, 14);
+      } else {
+        p.left = (p.left || 0) - 1; evt(cur, 'nopair');
+        if (p.left <= 0) { cur.p = genPuzzle(13); missed(cur, 'reset'); return cur; }
+      }
+      p.turn = other(r);
+    }
+    p.open = open; return cur;
+  });
+}
+function setSlot(i) {  // 14단계: 치즈가 자리를 눌러 동물을 바꾼다
+  act(14, 'a', (cur, p) => { const line = arr(p.line); line[i] = (line[i] + 1) % 5; p.line = line; return cur; });
+}
+function confirmLine() {
+  act(14, 'a', (cur, p) => {
+    if (arr(p.line).join() === arr(p.ans).join()) return toStage(cur, 15);
+    missed(cur); return cur;
+  });
+}
+function turnMirror(i) {  // 15단계: 까망이가 거울을 놓는다. 빛이 🧀에 닿으면 통과
+  act(15, 'b', (cur, p) => {
+    if (!arr(p.allowed).includes(i)) return undefined;
+    const m = arr(p.m); m[i] = (m[i] + 1) % 3; p.m = m;
+    return trace(m, arr(p.rocks), p.L).some(e => e.i === p.target) ? toStage(cur, 16) : cur;
+  });
+}
+function turnPipe(i) {  // 16단계: 자기 쪽 파이프만 돌린다
+  act(16, null, (cur, p, r) => {
+    if (pipeOwner(i) !== r) return undefined;
+    const m = arr(p.m); m[i] = rotBits(m[i]); p.m = m;
+    return pipesDone(p) ? toStage(cur, 17) : cur;
+  });
+}
+function sudoTap(i) {  // 17단계: 정해진 칸이 아닌 곳을 눌러 그림을 바꾼다
+  act(17, null, (cur, p) => {
+    if (arr(p.ga).includes(i) || arr(p.gb).includes(i)) return undefined;
+    const f = arr(p.fill); f[i] = f[i] >= 3 ? -1 : f[i] + 1; p.fill = f;
+    const sol = arr(p.sol), giv = new Set([...arr(p.ga), ...arr(p.gb)]);
+    return sol.every((v, j) => giv.has(j) || f[j] === v) ? toStage(cur, 18) : cur;
+  });
+}
+function slideTile(i) {  // 18단계: 치즈는 옆으로, 까망이는 위아래로만
+  const b = arr(S.p.b), z = b.indexOf(0), same = Math.floor(i / 3) === Math.floor(z / 3);
+  const horiz = same && Math.abs(i - z) === 1, vert = Math.abs(i - z) === 3;
+  if (!horiz && !vert) return toast('빈칸 바로 옆 조각만 밀 수 있어요');
+  if ((horiz ? 'a' : 'b') !== me) return toast(`그 조각은 ${CATS[other(me)].name}만 밀 수 있어요 (${horiz ? '↔️ 옆으로' : '↕️ 위아래로'})`);
+  act(18, me, (cur, p) => {
+    const bb = arr(p.b), zz = bb.indexOf(0);
+    if (Math.abs(i - zz) !== (horiz ? 1 : 3)) return undefined;
+    [bb[i], bb[zz]] = [bb[zz], bb[i]]; p.b = bb; p.moves = (p.moves || 0) + 1;
+    return bb.every((v, j) => v === (j === 8 ? 0 : j + 1)) ? toStage(cur, 19) : cur;
+  });
+}
+function setPan(i) {  // 19단계: 까망이가 생선을 밖 → 왼쪽 → 오른쪽으로 옮긴다
+  act(19, 'b', (cur, p) => { const pan = arr(p.pan); pan[i] = (pan[i] + 1) % 3; p.pan = pan; return cur; });
+}
+function weigh() {
+  act(19, 'b', (cur, p) => {
+    const pan = arr(p.pan), L = [], R = [];
+    pan.forEach((v, i) => v === 1 ? L.push(i) : v === 2 ? R.push(i) : 0);
+    if ((p.left || 0) <= 0 || (!L.length && !R.length)) return undefined;
+    const w = side => side.length + (side.includes(p.h) ? 0.5 : 0);
+    p.log = [...arr(p.log), {l: L.map(i => i + 1).join(','), r: R.map(i => i + 1).join(','), res: Math.sign(w(L) - w(R))}];
+    p.left--; return cur;
+  });
+}
+let fishSel = -1;
+function guessFish() {
+  if (fishSel < 0) return;
+  const g = fishSel;
+  act(19, 'a', (cur, p) => {
+    if (g === p.h) return toStage(cur, 20);
+    cur.p = genPuzzle(19); missed(cur, 'wrongfish'); return cur;
+  });
+  fishSel = -1;
+}
+function cutTwin(i) {  // 20단계: 각자 자기 쥐덫을 자른다. 규칙서는 상대 화면에 있다
+  act(20, null, (cur, p, r) => {
+    if (p['d' + r]) return undefined;
+    const w = arr(p['w' + r]), ans = r === 'a' ? wireAnswer(w) : wireAnswerB(w);
+    if (i !== ans) { p['w' + r] = wires(r === 'a' ? 3 + rnd(3) : 3 + rnd(4)); missed(cur, 'boom'); return cur; }
+    p['d' + r] = true;
+    if (p.da && p.db) return toStage(cur, CLEAR);
+    evt(cur, 'half'); return cur;
+  });
+}
 
 function replay() {
   net.transact(room, cur => {
@@ -939,6 +1328,139 @@ const VIEWS = {
       <ol class="rules">${RULES.map(x => `<li>${x}</li>`).join('')}</ol>
       <p class="center mute small">줄 번호는 치즈 화면 위에서부터 1, 2, 3… (전선은 3~5개)</p>`);
   },
+  11() {
+    const p = S.p, vals = arr(p.vals);
+    if (me === 'a') return card(11, '과일 계산', 'a', `
+      <p>과일 가격표는 <b>나에게만</b> 있어요. 까망이가 계산식을 풀 수 있게 가격을 알려 주세요.</p>
+      ${rounds(p.round, 3)}
+      <div class="prices">${FRUITS.map((f, i) => `<div data-f="${i}" data-v="${vals[i]}">${f[0]}<b>${vals[i]}원</b></div>`).join('')}</div>
+      <p class="center mute small">까망이가 입력한 답: <b>${esc(p.input || '…')}</b></p>`);
+    const expr = [...p.e].map(ch => /\d/.test(ch) ? FRUITS[ch][0] : `<span class="op">${OPS[ch]}</span>`).join('');
+    return card(11, '과일 계산', 'b', `
+      <p>계산식은 <b>나에게만</b> 보여요. 치즈에게 과일 가격을 물어보고 답을 입력하세요. <b>곱하기(×)는 먼저</b>, 괄호 안은 그보다 더 먼저 계산해요.</p>
+      ${rounds(p.round, 3)}
+      <div class="expr" data-e="${p.e}">${expr}<span class="op">= ?</span></div>
+      <div class="answer">${esc(p.input || '')}</div>
+      <div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-act="calc" data-k="${n}">${n}</button>`).join('')}
+        <button data-act="calc" data-k="del" aria-label="지우기">⌫</button><button data-act="calc" data-k="0">0</button><button class="go" data-act="calc" data-k="ok">확인</button></div>`);
+  },
+  12() {
+    const p = S.p, dial = r => `<div class="dial ${r === me ? 'mine' : ''}" style="color:${CATS[r].color}">
+        <div class="small">${CATS[r].emoji} ${CATS[r].name} 숫자</div><div class="num" data-d="${r}">${p['d' + r] || 0}</div>
+        ${r === me ? `<div class="pm"><button data-act="dial" data-d="-1" aria-label="1 내리기">−</button><button data-act="dial" data-d="1" aria-label="1 올리기">+</button></div>` : '<div class="pm small mute">상대가 돌려요</div>'}</div>`;
+    return card(12, '비밀 다이얼', me, `
+      <p>금고 번호는 <b>치즈 숫자</b>와 <b>까망 숫자</b>예요. 단서가 반씩 나뉘어 있으니 서로 말해 주고 <b>함께 추리</b>해서 각자 자기 숫자를 맞추세요.</p>
+      ${rounds(p.round, 3)}
+      <div class="clue">🔑 내 단서: ${me === 'a' ? p.ca : p.cb}</div>
+      <div class="dials">${dial('a')}${dial('b')}</div>
+      <button class="btn primary" data-act="unlock">🔓 금고 열기</button>`);
+  },
+  13() {
+    const p = S.p, cards = arr(p.cards), got = arr(p.got), open = arr(p.open), myTurn = p.turn === me;
+    const cells = cards.map((x, i) => {
+      let cls = '', face = '';
+      if (got[i]) { cls = 'got'; face = x; }
+      else if (open.includes(i)) { if (p.by === me) { cls = 'open'; face = x; } else { cls = 'peek'; face = '❓'; } }
+      return `<button class="${cls}" data-act="flip" data-i="${i}" ${cls === 'open' ? `data-s="${x}"` : ''} ${myTurn && !got[i] ? '' : 'disabled'}>${face}</button>`;
+    }).join('');
+    return card(13, '비밀 카드 짝 맞추기', me, `
+      <p>카드 16장 속에 짝이 8쌍 있어요. 번갈아 2장씩 뒤집는데 <b>뒤집은 사람만</b> 그림을 볼 수 있어요! 본 그림을 서로 알려 주면서 짝을 모두 찾으세요.</p>
+      <p class="turn" style="color:${CATS[p.turn].color}">지금 차례: ${CATS[p.turn].emoji} ${CATS[p.turn].name}${myTurn ? ' (나)' : ''}</p>
+      <div class="mem" data-turn="${p.turn}">${cells}</div>
+      <p class="center mute small">찾은 짝 ${got.filter(Boolean).length / 2}/8 · 남은 기회 ${p.left}번 (짝이 틀릴 때마다 줄어요)</p>`);
+  },
+  14() {
+    const p = S.p, line = arr(p.line), mine = arr(me === 'a' ? p.ca : p.cb);
+    const slot = (v, i) => `${v >= 0 ? ANIMALS[v][0] : '❔'}<small>${i + 1}번째</small>`;
+    return card(14, '동물 줄 세우기', me, `
+      <p>동물 다섯 마리를 <b>왼쪽부터</b> 줄 세워야 해요. 단서가 반씩 나뉘어 있어요. 모든 단서에 맞는 줄은 <b>딱 하나</b>예요!</p>
+      <ul class="clues">${mine.map(c => `<li data-c='${JSON.stringify(c)}'>${clueText(c)}</li>`).join('')}</ul>
+      <div class="line5">${line.map((v, i) => me === 'a' ? `<button data-act="slot" data-i="${i}">${slot(v, i)}</button>` : `<div>${slot(v, i)}</div>`).join('')}</div>
+      ${me === 'a' ? `<p class="center mute small">자리를 누를 때마다 동물이 바뀌어요</p><button class="btn primary" data-act="line">🐾 이 순서로 확정</button>`
+        : `<p class="center mute small">줄은 치즈가 세워요. 내 단서를 알려 주고 같이 추리하세요.</p>`}`);
+  },
+  15() {
+    const p = S.p, m = arr(p.m), rocks = arr(p.rocks), allowed = arr(p.allowed);
+    const beam = me === 'a' ? new Set(trace(m, rocks, p.L).map(e => e.i)) : new Set();
+    let html = '';
+    for (let r = 0; r < 5; r++) {
+      html += `<div class="g">${r === p.L ? '🔦' : ''}</div>`;
+      for (let c = 0; c < 5; c++) {
+        const i = r * 5 + c, cls = ['c', beam.has(i) ? 'ray' : '', i === p.target ? 'tgt' : ''].join(' ');
+        if (allowed.includes(i)) html += me === 'b' ? `<button class="${cls} slotc" data-act="mirror" data-i="${i}" aria-label="거울 칸">${MIRROR[m[i]]}</button>` : `<div class="${cls} slotc" data-i="${i}">${MIRROR[m[i]]}</div>`;
+        else html += `<div class="${cls}" data-i="${i}">${rocks.includes(i) ? '🪨' : i === p.target ? '🧀' : ''}</div>`;
+      }
+    }
+    return card(15, '거울과 빛', me, `
+      ${me === 'a' ? `<p>🔦 손전등 빛을 거울로 꺾어서 <b>🧀 치즈</b>에 닿게 해야 해요. <b>빛은 나에게만</b> 보여요! 빛이 어디로 가는지 까망이에게 알려 주세요.</p>`
+        : `<p>점선 칸에 거울을 놓을 수 있어요. 누를 때마다 <b>없음 → ／ → ＼</b>로 바뀌어요. 빛은 치즈만 볼 수 있으니 물어보면서 🧀에 닿게 하세요.</p>`}
+      <div class="board" data-l="${p.L}" style="grid-template-columns:26px repeat(5,1fr)">${html}</div>
+      <p class="center mute small">🪨 바위는 빛을 막아요 · 거울은 빛을 직각으로 꺾어요</p>`);
+  },
+  16() {
+    const p = S.p, m = arr(p.m), wet = flow(m, p.r0);
+    let html = '';
+    for (let r = 0; r < 4; r++) {
+      html += `<div class="g">${r === p.r0 ? '💧' : ''}</div>`;
+      for (let c = 0; c < 4; c++) {
+        const i = r * 4 + c, o = pipeOwner(i);
+        const arms = ['n', 'e', 's', 'w'].filter((_, k) => m[i] & (1 << k)).map(d => `<i class="${d}"></i>`).join('');
+        html += `<button class="pipe own-${o} ${wet.has(i) ? 'wet' : ''}" data-act="pipe" data-i="${i}" data-m="${m[i]}" ${o === me ? '' : 'disabled'} aria-label="${CATS[o].name} 파이프"><i class="k"></i>${arms}</button>`;
+      }
+      html += `<div class="g">${r === p.r1 ? '🌻' : ''}</div>`;
+    }
+    return card(16, '파이프 돌리기', me, `
+      <p>파이프를 돌려서 💧 물이 🌻 꽃까지 흐르게 하세요. 누를 때마다 90도씩 돌아가요. <b>왼쪽 두 줄은 치즈, 오른쪽 두 줄은 까망</b>이만 돌릴 수 있어요.</p>
+      <div class="board" data-r0="${p.r0}" data-r1="${p.r1}" style="grid-template-columns:24px repeat(4,1fr) 24px">${html}</div>
+      <p class="center mute small">파란 파이프 = 물이 흐르는 곳 · 나: <b style="color:${CATS[me].color}">${CATS[me].name} 색 테두리</b></p>`);
+  },
+  17() {
+    const p = S.p, mine = arr(me === 'a' ? p.ga : p.gb), theirs = arr(me === 'a' ? p.gb : p.ga), sol = arr(p.sol), f = arr(p.fill);
+    const cell = i => mine.includes(i) ? `<div class="c given" data-i="${i}" data-g="${sol[i]}">${SUDO_SYMS[sol[i]]}</div>`
+      : theirs.includes(i) ? `<div class="c locked" data-i="${i}" aria-label="상대만 아는 칸">🔒</div>`
+      : `<button class="c" data-act="sudo" data-i="${i}" data-f="${f[i]}">${f[i] >= 0 ? SUDO_SYMS[f[i]] : ''}</button>`;
+    return card(17, '그림 스도쿠', me, `
+      <p>가로줄, 세로줄, 굵은 네모(2×2)마다 🐟🐭🧶⭐가 <b>한 번씩만</b> 들어가요. 정해진 칸이 반씩 나뉘어 <b>각자에게만</b> 보이고, 🔒 칸은 상대만 알아요. 빈칸을 누르면 그림이 바뀌어요.</p>
+      <div class="sudoku">${BOXES.map(b => `<div class="box">${b.map(cell).join('')}</div>`).join('')}</div>
+      <p class="center mute small">노란 칸 = 나만 아는 칸 · 빈칸은 둘 다 채울 수 있어요</p>`);
+  },
+  18() {
+    const p = S.p, b = arr(p.b);
+    return card(18, '슬라이드 퍼즐', me, `
+      <p>조각을 밀어서 <b>1부터 8까지 순서대로</b> 맞추세요 (빈칸은 오른쪽 아래). <b>치즈는 ↔️ 옆으로만</b>, <b>까망이는 ↕️ 위아래로만</b> 밀 수 있어요.</p>
+      <p class="mydir" style="color:${CATS[me].color}">나는 ${me === 'a' ? '↔️ 옆으로만' : '↕️ 위아래로만'}</p>
+      <div class="slide">${b.map((v, i) => v ? `<button class="${v === i + 1 ? 'ok' : ''}" data-act="slide" data-i="${i}" data-v="${v}">${v}</button>` : `<div class="blank" data-i="${i}" data-v="0"></div>`).join('')}</div>
+      <p class="center mute small">초록 = 제자리 · 움직인 횟수 ${p.moves || 0}</p>`);
+  },
+  19() {
+    const p = S.p, pan = arr(p.pan), log = arr(p.log);
+    const PAN = ['밖', '왼쪽', '오른쪽'];
+    const fish = arr(pan).map((v, i) => me === 'b'
+      ? `<button class="${['', 'L', 'R'][v]}" data-act="pan" data-i="${i}">🐟<small>${i + 1}번 · ${PAN[v]}</small></button>`
+      : `<button class="${['', 'L', 'R'][v]} ${fishSel === i ? 'sel' : ''}" data-act="pickfish" data-i="${i}">🐟<small>${i + 1}번 · ${PAN[v]}</small></button>`).join('');
+    const res = x => x > 0 ? '<b>왼쪽이 무거워요</b> ⬅️' : x < 0 ? '<b>오른쪽이 무거워요</b> ➡️' : '<b>균형이에요</b> ⚖️';
+    const logs = log.map((e, k) => `<li data-res="${me === 'a' ? e.res : ''}">${k + 1}번째: 왼쪽 [${e.l || '-'}] · 오른쪽 [${e.r || '-'}] → ${me === 'a' ? res(e.res) : '결과는 치즈에게 물어보세요'}</li>`).join('');
+    const intro = me === 'b'
+      ? `<p>생선 8마리 중 <b>한 마리만 조금 더 무거워요</b>. 생선을 눌러 저울 왼쪽·오른쪽에 올리고 <b>저울 달기</b>를 누르세요. 저울은 딱 <b>2번</b>뿐이고, 결과는 치즈만 볼 수 있어요.</p>`
+      : `<p>까망이가 저울에 생선을 올려요. <b>결과는 나만</b> 볼 수 있어요! 결과를 알려 주고 함께 추리해서, 무거운 생선을 골라 확정하세요. 틀리면 처음부터예요.</p>`;
+    return card(19, '무거운 생선 찾기', me, `${intro}
+      <div class="fishes">${fish}</div>
+      <ul class="log">${logs}</ul>
+      ${me === 'b' ? `<button class="btn primary" data-act="weigh" ${p.left > 0 ? '' : 'disabled'}>⚖️ 저울 달기 (남은 횟수 ${p.left || 0})</button>`
+        : `<button class="btn primary" data-act="guess" ${fishSel >= 0 ? '' : 'disabled'}>🐟 ${fishSel >= 0 ? `${fishSel + 1}번 생선이` : '이 생선이'} 무거워요!</button>`}`);
+  },
+  20() {
+    const p = S.p, o = other(me), w = arr(p['w' + me]), done = p['d' + me], sec = Math.max(0, Math.ceil((p.deadline - Date.now()) / 1000));
+    const rules = me === 'a' ? RULES_B : RULES;
+    return card(20, '쌍둥이 쥐덫', me, `
+      <p>마지막 문이에요! 쥐덫이 <b>두 개</b>예요. 내 쥐덫의 규칙서는 <b>상대 화면</b>에 있어요. 90초 안에 둘 다 풀어야 해요!</p>
+      <div class="timer ${sec <= 15 ? 'low' : ''}">⏱ ${sec}초</div>
+      <div class="sub">🪤 내 쥐덫</div>
+      ${done ? '<div class="done-box">✅ 해제 완료!</div>' : `<div class="wires">${w.map((c, i) => `<button class="wire" data-act="cut2" data-i="${i}" data-c="${c}" aria-label="${i + 1}번 ${WIRES[c][1]} 줄 자르기"><b>${i + 1}</b><span style="background:${WIRES[c][0]}"></span><small>✂️ 자르기</small></button>`).join('')}</div>`}
+      <div class="sub">📖 ${CATS[o].name}의 쥐덫 규칙서 <span class="small mute">${p['d' + o] ? '✅ 해제됨' : '⏳ 해제 중'}</span></div>
+      <ol class="rules" data-for="${o}">${rules.map(x => `<li>${x}</li>`).join('')}</ol>
+      <p class="center mute small">규칙은 위에서부터 차례로 확인해요 · 줄 번호는 위에서부터 1, 2, 3…</p>`);
+  },
 };
 
 function clearView() {
@@ -947,7 +1469,7 @@ function clearView() {
   return header() + `
   <div class="card center" data-k="clear">
     <div class="party"><span>🐈</span><span>🐈‍⬛</span></div>
-    <h2>10단계 모두 탈출 성공!</h2>
+    <h2>20단계 모두 탈출 성공!</h2>
     <p>걸린 시간 <b>${t}</b></p>
     <p class="mute">틀린 암호 ${S.fails || 0}번 · 구덩이 ${S.falls || 0}번 · 그 밖의 실수 ${S.miss || 0}번</p>
     <p class="mute small">다시 하면 역할이 바뀌고 퍼즐도 모두 새로 정해져요.</p>
@@ -978,6 +1500,21 @@ app.addEventListener('click', e => {
   else if (act === 'lamp') pressLamp(b.dataset.c);
   else if (act === 'light') tapLight(+b.dataset.i);
   else if (act === 'cut') cutWire(+b.dataset.i);
+  else if (act === 'calc') calcKey(b.dataset.k);
+  else if (act === 'dial') turnDial(+b.dataset.d);
+  else if (act === 'unlock') unlockDial();
+  else if (act === 'flip') flipCard(+b.dataset.i);
+  else if (act === 'slot') setSlot(+b.dataset.i);
+  else if (act === 'line') confirmLine();
+  else if (act === 'mirror') turnMirror(+b.dataset.i);
+  else if (act === 'pipe') turnPipe(+b.dataset.i);
+  else if (act === 'sudo') sudoTap(+b.dataset.i);
+  else if (act === 'slide') slideTile(+b.dataset.i);
+  else if (act === 'pan') setPan(+b.dataset.i);
+  else if (act === 'weigh') weigh();
+  else if (act === 'pickfish') { fishSel = +b.dataset.i; render(); }
+  else if (act === 'guess') guessFish();
+  else if (act === 'cut2') cutTwin(+b.dataset.i);
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('.emotes [data-act=ping]'); if (b) sendPing(b.dataset.t);
