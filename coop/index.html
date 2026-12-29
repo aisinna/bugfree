@@ -99,6 +99,28 @@ header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
 .status{display:flex;align-items:center;gap:8px;justify-content:center;padding:10px;border-radius:14px;background:#1b1528;font-weight:700;margin:12px 0}
 .status.ok{color:var(--ok)}
 
+/* 4단계: 깜깜한 창고 */
+.maze{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:12px 0}
+.cell{aspect-ratio:1;border-radius:10px;background:#3b3152;display:grid;place-items:center;font-size:clamp(20px,7vw,28px);line-height:1;border:3px solid transparent}
+.maze.dark{max-width:230px;margin:8px auto;gap:4px}
+.maze.dark .cell{background:#100c19;border-color:#241d33;border-radius:8px;font-size:20px}
+.cell.hole{background:#0b0912}
+.cell.exit{background:rgba(95,214,138,.22)}
+.cell.R{background:rgba(255,90,90,.28);border-color:#ff5a5a}
+.cell.U{background:rgba(90,140,255,.28);border-color:#5a8cff}
+.cell.R.open,.cell.U.open{background:transparent;border-style:dashed}
+.maze .cell.me{box-shadow:0 0 0 3px var(--a),0 0 14px var(--a)}
+.evmsg{min-height:1.5em;text-align:center;font-weight:700;color:var(--gold);margin:4px 0}
+.pad{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(3,62px);gap:6px;justify-content:center;margin-top:6px}
+.pad button{border-radius:18px;background:#3d3256;border:1px solid var(--line);box-shadow:0 4px 0 #1c1629;font-size:28px}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #1c1629}
+.pad .mid{display:grid;place-items:center;font-size:30px}
+.lever{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;border-radius:18px;font-size:18px;font-weight:700;border:0;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.lever.R{background:linear-gradient(180deg,#ff7a7a,#d63c3c)}
+.lever.U{background:linear-gradient(180deg,#7aa2ff,#3c62d6)}
+.lever:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:12px;color:var(--mute);margin-top:10px}
+
 /* 이모트, 말풍선 */
 .emotes{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(10,8,16,.9) 35%)}
 .emotes button{padding:10px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--line);font-size:14px;font-weight:700;white-space:nowrap}
@@ -146,6 +168,12 @@ const SYMS = [['🐟','생선'],['🐭','쥐'],['🧶','털실'],['⭐','별'],[
 const SYM_NAME = Object.fromEntries(SYMS);
 const CATS = {a:{emoji:'🐈',name:'치즈',color:'var(--a)'}, b:{emoji:'🐈‍⬛',name:'까망',color:'var(--b)'}};
 const EMOTES = ['야옹!','👍 좋아','❓ 뭐라고?','✋ 잠깐'];
+// 4단계 창고 지도 (H 구덩이, R 빨간 문, U 파란 문, F 생선, S 시작, E 출구)
+// 정답 길: 시작 → 위로 두 칸 → 생선 → 빨간 문 → 오른쪽 끝 → 파란 문 → 출구 (문은 하나씩만 열 수 있어서 중간에 레버를 바꿔야 한다)
+const MAZE = ['..H.E', 'RH.HU', '.F.R.', '.HUH.', 'S..HH'];
+const DOOR = {R: '빨간', U: '파란'};
+const EV = {wall: '쿵! 벽이에요', door: '쿵! 문이 잠겨 있어요', fall: '풍덩! 구덩이에 빠져서 처음으로',
+  fish: '🐟 생선을 찾았어요! 이제 출구로!', nofish: '출구는 생선을 찾아야 열려요'};
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const other = r => r === 'a' ? 'b' : 'a';
 // Realtime Database는 배열을 객체로 돌려주거나 빈 배열을 지워버리므로 항상 배열로 맞춘다
@@ -157,6 +185,13 @@ function genCode() {
   for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
   return p.slice(0, 4);
 }
+function genMaze() {  // 매번 좌우 반전·문 색 바꾸기로 달라진다
+  const flip = Math.random() < .5, swap = Math.random() < .5;
+  const sw = ch => swap ? ({R: 'U', U: 'R'}[ch] || ch) : ch;
+  const map = MAZE.map(row => [...row].map(sw)).map(row => (flip ? row.reverse() : row).join(''));
+  return {map, lever: swap ? 'R' : 'U'};  // 처음엔 두 번째 문 색이 열려 있어서 레버를 꼭 바꿔야 한다
+}
+function findCell(m, ch) { for (let r = 0; r < m.length; r++) { const c = m[r].indexOf(ch); if (c >= 0) return {r, c}; } }
 function setPath(o, path, v) {
   const k = path.split('/'); let x = o;
   for (let i = 0; i < k.length - 1; i++) { if (typeof x[k[i]] !== 'object' || x[k[i]] === null) x[k[i]] = {}; x = x[k[i]]; }
@@ -228,7 +263,7 @@ let net, room = null, me = null, S = null, unsub = null, holding = false, connec
 const idStore = FIREBASE_CONFIG ? localStorage : sessionStorage; // 테스트 모드는 탭마다 다른 플레이어
 const myId = idStore.getItem('coop-id') || (() => { const v = 'p' + Math.random().toString(36).slice(2, 10); idStore.setItem('coop-id', v); return v; })();
 const app = document.getElementById('app');
-let lastPing = 0, lastFail = 0, shakeUntil = 0, syncTimer = null, lobbyMsg = '';
+let lastPing = 0, lastFail = 0, lastEv = 0, shakeUntil = 0, syncTimer = null, lobbyMsg = '';
 
 function newRoom() {
   return {stage: 0, code: genCode(), players: {a: {id: myId}},
@@ -238,7 +273,11 @@ function toStage(cur, n) {
   // 누르기 상태(hold)는 건드리지 않는다: 손을 떼면 각자 꺼지고, 여기서 지우면
   // 상대가 막 누른 발판을 서버가 늦게 처리한 단계 전환이 덮어써 버린다
   cur.stage = n; cur.input = [];
-  if (n === 4) cur.clearedAt = Date.now();
+  if (n === 4) {
+    const g = genMaze();
+    Object.assign(cur, {maze: g.map, lever: g.lever, pos: findCell(g.map, 'S'), fish: false, seen: {}, falls: 0, ev: {t: 'start', ts: Date.now()}});
+  }
+  if (n === 5) cur.clearedAt = Date.now();
   return cur;
 }
 const roleIn = s => s?.players?.a?.id === myId ? 'a' : s?.players?.b?.id === myId ? 'b' : null;
@@ -275,7 +314,7 @@ async function joinRoom(code) {
 }
 
 function enter(code) {
-  room = code; me = null; lastPing = Date.now(); lastFail = Date.now();
+  room = code; me = null; lastPing = lastFail = lastEv = Date.now();
   history.replaceState(null, '', '?room=' + code);
   unsub?.();
   unsub = net.subscribe(code, s => { S = s?.game ? {...s.game, hold: s.hold || {}, online: s.online || {}, ping: s.ping} : null; render(); });
@@ -366,9 +405,36 @@ function passGate() {
   });
 }
 
+// 4단계: 치즈가 한 칸씩 움직인다. 까망이는 레버로 빨간 문/파란 문 중 하나를 연다
+function move(dr, dc) {
+  net.transact(room, cur => {
+    if (cur.stage !== 4 || roleIn(cur) !== 'a') return undefined;
+    const m = arr(cur.maze), r = cur.pos.r + dr, c = cur.pos.c + dc, ch = m[r]?.[c];
+    const ev = t => { cur.ev = {t, ts: Date.now()}; };
+    const see = () => { cur.seen = {...(cur.seen || {}), [`${r}-${c}`]: ch}; };
+    if (!ch) ev('wall');
+    else if (ch === 'H') { see(); cur.falls = (cur.falls || 0) + 1; cur.pos = findCell(m, 'S'); ev('fall'); }
+    else if ((ch === 'R' || ch === 'U') && cur.lever !== ch) { see(); ev('door'); }
+    else if (ch === 'E') { see(); if (!cur.fish) ev('nofish'); else return toStage(cur, 5); }
+    else {
+      cur.pos = {r, c};
+      if (ch === 'R' || ch === 'U') see();
+      if (ch === 'F' && !cur.fish) { cur.fish = true; see(); ev('fish'); } else ev('move');
+    }
+    return cur;
+  });
+}
+function pullLever() {
+  net.transact(room, cur => {
+    if (cur.stage !== 4 || roleIn(cur) !== 'b') return undefined;
+    cur.lever = cur.lever === 'R' ? 'U' : 'R'; return cur;
+  });
+  navigator.vibrate?.(20);
+}
+
 function replay() {
   net.transact(room, cur => {
-    if (cur.stage !== 4) return undefined;
+    if (cur.stage !== 5) return undefined;
     const {a, b} = cur.players;
     cur.players = {a: b, b: a};  // 역할 바꾸기
     cur.code = genCode(); cur.fails = 0; cur.passed = {a: false, b: false};
@@ -445,8 +511,15 @@ function render() {
     lastFail = S.failAt; shakeUntil = Date.now() + 500; navigator.vibrate?.([60, 40, 60]);
     setTimeout(render, 520);
   }
+  if (S.ev && S.ev.ts > lastEv) {
+    lastEv = S.ev.ts;
+    if (['wall', 'door', 'fall', 'nofish'].includes(S.ev.t)) {
+      shakeUntil = Date.now() + 500; setTimeout(render, 520);
+      if (me === 'a') navigator.vibrate?.(S.ev.t === 'fall' ? [80, 40, 80] : 50);
+    }
+  }
   checkSync();
-  paint(!S.stage ? waitingView() : S.stage === 4 ? clearView() : gameView());
+  paint(!S.stage ? waitingView() : S.stage === 5 ? clearView() : gameView());
 }
 
 function lobbyView() {
@@ -482,7 +555,7 @@ function waitingView() {
 
 function header() {
   const o = other(me), pid = S.players?.[o]?.id, on = pid && S.online?.[pid];
-  const steps = [1, 2, 3].map(n => `<i class="${S.stage > n ? 'done' : S.stage === n ? 'now' : ''}"></i>`).join('');
+  const steps = [1, 2, 3, 4].map(n => `<i class="${S.stage > n ? 'done' : S.stage === n ? 'now' : ''}"></i>`).join('');
   return `
   <header>
     <span class="chip">방 ${room}</span>
@@ -568,7 +641,52 @@ function gameView() {
       ${main}
     </div>`;
   }
+  else if (st === 4) body = mazeView();
   return header() + body + emoteBar();
+}
+
+function mazeView() {
+  const m = arr(S.maze), seen = S.seen || {}, lever = S.lever, pos = S.pos || {};
+  const shake = Date.now() < shakeUntil ? 'shake' : '';
+  const msg = EV[S.ev?.t] || '';
+  const cells = (reveal) => m.map((row, r) => [...row].map((ch, c) => {
+    const here = pos.r === r && pos.c === c;
+    const known = reveal ? ch : seen[`${r}-${c}`];
+    let cls = 'cell', icon = '';
+    if (known === 'H') { cls += ' hole'; icon = '🕳️'; }
+    else if (known === 'R' || known === 'U') { cls += ` ${known}${lever === known ? ' open' : ''}`; icon = lever === known ? '' : '🔒'; }
+    else if (known === 'F') icon = S.fish ? '' : '🐟';
+    else if (known === 'E') { cls += ' exit'; icon = '🏁'; }
+    if (here) { cls += ' me'; icon = CATS.a.emoji; }
+    return `<div class="${cls}">${icon}</div>`;
+  }).join('')).join('');
+
+  if (me === 'a') return `
+    <div class="card" data-k="s4a">
+      <div class="stage-tag">4단계</div>
+      <h2>깜깜한 창고</h2>
+      <p>앞이 안 보여요! 까망이 말대로 움직여 <b>생선</b>을 찾고 <b>출구</b>로 가세요.</p>
+      <div class="maze dark ${shake}">${cells(false)}</div>
+      <div class="evmsg">${msg}</div>
+      <div class="pad">
+        <span></span><button data-act="move" data-d="-1,0" aria-label="위로">⬆️</button><span></span>
+        <button data-act="move" data-d="0,-1" aria-label="왼쪽으로">⬅️</button><span class="mid">${CATS.a.emoji}</span><button data-act="move" data-d="0,1" aria-label="오른쪽으로">➡️</button>
+        <span></span><button data-act="move" data-d="1,0" aria-label="아래로">⬇️</button><span></span>
+      </div>
+      <div class="row"><span>🐟 ${S.fish ? '<b>찾았다!</b>' : '아직 못 찾음'}</span><span class="mute small">구덩이 ${S.falls || 0}번</span></div>
+    </div>`;
+
+  return `
+    <div class="card" data-k="s4b">
+      <div class="stage-tag">4단계</div>
+      <h2>깜깜한 창고</h2>
+      <p>치즈는 앞이 하나도 안 보여요. 지도를 보고 <b>말로 길을 알려주고</b>, 알맞은 때 <b>레버</b>를 당겨 문을 바꿔 주세요.</p>
+      <div class="maze ${shake}">${cells(true)}</div>
+      <div class="evmsg">${msg ? `${CATS.a.name}: ${msg}` : ''}</div>
+      <button class="lever ${lever}" data-act="lever">🔁 레버 당기기 <span class="small">지금: ${DOOR[lever]} 문 열림</span></button>
+      <div class="legend"><span>🕳️ 구덩이</span><span>🔒 잠긴 문</span><span>점선 = 열린 문</span><span>🐟 생선</span><span>🏁 출구</span></div>
+      <div class="row"><span>🐟 ${S.fish ? '<b>찾았다!</b>' : '아직 못 찾음'}</span><span class="mute small">구덩이 ${S.falls || 0}번</span></div>
+    </div>`;
 }
 
 function clearView() {
@@ -578,8 +696,9 @@ function clearView() {
   <div class="card center" data-k="clear">
     <div class="party"><span>🐈</span><span>🐈‍⬛</span></div>
     <h2>탈출 성공!</h2>
-    <p>걸린 시간 <b>${t}</b> · 틀린 암호 <b>${S.fails || 0}번</b></p>
-    <p class="mute small">다시 하면 역할이 바뀌고 암호도 새로 정해져요.</p>
+    <p>걸린 시간 <b>${t}</b></p>
+    <p class="mute">틀린 암호 ${S.fails || 0}번 · 구덩이 ${S.falls || 0}번</p>
+    <p class="mute small">다시 하면 역할이 바뀌고 암호와 창고 지도도 새로 정해져요.</p>
     <p><button class="btn primary" data-act="replay">🔁 역할 바꿔서 한 번 더</button></p>
     <button class="btn ghost" data-act="leave">처음으로</button>
   </div>` + emoteBar();
@@ -598,6 +717,8 @@ app.addEventListener('click', e => {
   else if (act === 'erase') eraseSym();
   else if (act === 'pass') passGate();
   else if (act === 'replay') replay();
+  else if (act === 'move') { const [dr, dc] = b.dataset.d.split(',').map(Number); move(dr, dc); }
+  else if (act === 'lever') pullLever();
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('.emotes [data-act=ping]'); if (b) sendPing(b.dataset.t);
@@ -605,6 +726,10 @@ document.addEventListener('click', e => {
 app.addEventListener('submit', e => { e.preventDefault(); joinRoom(document.getElementById('codeIn').value); });
 app.addEventListener('pointerdown', e => { if (e.target.closest('[data-hold]')) { e.preventDefault(); holdStart(); } });
 app.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold]')) e.preventDefault(); });
+const ARROWS = {ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1]};
+document.addEventListener('keydown', e => {
+  if (S?.stage === 4 && me === 'a' && ARROWS[e.key] && !e.target.closest('input')) { e.preventDefault(); move(...ARROWS[e.key]); }
+});
 app.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.closest('[data-hold]')) { e.preventDefault(); if (!e.repeat) holdStart(); } });
 app.addEventListener('keyup', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.closest('[data-hold]')) holdEnd(); });
 
