@@ -121,6 +121,67 @@ header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
 .lever:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:12px;color:var(--mute);margin-top:10px}
 
+/* 5~10단계 공통 */
+.rounds{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.rounds i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.15)}
+.rounds i.done{background:var(--ok)}
+.rounds i.now{background:var(--gold)}
+/* 5단계 */
+.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.pic{aspect-ratio:1;border-radius:18px;background:#1b1528;border:2px solid var(--line);font-size:clamp(34px,11vw,46px);line-height:1}
+.pic.sel{border-color:var(--gold);background:rgba(255,213,77,.15);box-shadow:0 0 0 2px var(--gold)}
+/* 6단계 */
+.weights{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.weight{padding:14px 0;border-radius:14px;background:#3d3256;border:2px solid var(--line);font-weight:700;box-shadow:0 4px 0 #1c1629}
+.weight span{display:block;font-size:26px;filter:grayscale(1) brightness(.7)}
+.weight.on{background:linear-gradient(180deg,#ffbb6b,var(--a));color:#3a1d00;border-color:transparent}
+.weight.on span{filter:none}
+.scale{position:relative;height:150px;display:grid;place-items:center;margin:10px 0}
+.scale .post{position:absolute;bottom:8px;left:50%;width:10px;height:78px;margin-left:-5px;border-radius:4px;background:#8c7b5e}
+.scale .post::after{content:"";position:absolute;bottom:-8px;left:-30px;width:70px;height:10px;border-radius:5px;background:#6f5f45}
+.beam{position:relative;z-index:1;width:82%;height:10px;margin-top:-20px;border-radius:5px;background:#d9c7a3;display:flex;justify-content:space-between;transition:transform .5s cubic-bezier(.3,.7,.3,1.3)}
+.beam .pan{transform:translateY(-105%);font-size:40px;line-height:1;width:56px;text-align:center}
+.tilt{text-align:center;font:400 22px/1.2 Jua,system-ui;margin:4px 0 10px}
+.tilt.ok{color:var(--ok)}
+/* 7단계 */
+.draw{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:280px;margin:12px auto}
+.draw .px{aspect-ratio:1;border-radius:10px;background:#1b1528;border:3px solid transparent}
+.draw .px.on{background:var(--b)}
+.draw .px.t{border-color:var(--gold)}
+.draw .px.t.on{background:var(--ok);border-color:var(--ok)}
+.draw button.px{border:3px solid var(--line)}
+.draw button.px.on{border-color:transparent}
+/* 8단계 */
+.seq{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}
+.seq div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:70px;border-radius:12px;background:#1b1528;border:2px solid var(--line);font-size:24px;line-height:1}
+.seq div small{font-size:11px;color:var(--mute)}
+.seq div.now{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.seq div.done{opacity:.45}
+.lamps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.lamps button{padding:12px 0 8px;border-radius:16px;background:#3d3256;border:1px solid var(--line);box-shadow:0 4px 0 #1c1629;font-size:32px;line-height:1}
+.lamps button small{display:block;font-size:12px;margin-top:6px;color:var(--mute)}
+.turn{text-align:center;font-weight:700;margin:6px 0}
+/* 9단계 */
+.lights{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:270px;margin:14px auto}
+.light{position:relative;aspect-ratio:1;border-radius:20px;background:#15111f;border:3px solid var(--line);font-size:34px;line-height:1}
+.light.on{background:radial-gradient(circle,#fff6c4,var(--gold) 60%,#e0a400);box-shadow:0 0 22px rgba(255,213,77,.6)}
+.light.own-a{border-color:var(--a)}
+.light.own-b{border-color:var(--b)}
+.light small{position:absolute;right:6px;bottom:4px;font-size:16px}
+.light:disabled{opacity:1;cursor:not-allowed}
+.light:disabled:not(.on){opacity:.55}
+/* 10단계 */
+.timer{text-align:center;font:400 30px/1 Jua,system-ui;margin:6px 0}
+.timer.low{color:var(--bad);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+.wires{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.wire{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:#1b1528;border:1px solid var(--line)}
+.wire b{width:26px;font-size:15px}
+.wire span{flex:1;height:14px;border-radius:7px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.wire small{font-size:14px;color:var(--mute)}
+.rules{margin:10px 0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.rules li{background:#1b1528;border-radius:12px;padding:8px 10px}
+
 /* 이모트, 말풍선 */
 .emotes{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(10,8,16,.9) 35%)}
 .emotes button{padding:10px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--line);font-size:14px;font-weight:700;white-space:nowrap}
@@ -173,7 +234,32 @@ const EMOTES = ['야옹!','👍 좋아','❓ 뭐라고?','✋ 잠깐'];
 const MAZE = ['..H.E', 'RH.HU', '.F.R.', '.HUH.', 'S..HH'];
 const DOOR = {R: '빨간', U: '파란'};
 const EV = {wall: '쿵! 벽이에요', door: '쿵! 문이 잠겨 있어요', fall: '풍덩! 구덩이에 빠져서 처음으로',
-  fish: '🐟 생선을 찾았어요! 이제 출구로!', nofish: '출구는 생선을 찾아야 열려요'};
+  fish: '🐟 생선을 찾았어요! 이제 출구로!', nofish: '출구는 생선을 찾아야 열려요',
+  good: '좋아요! 다음 판', miss: '앗, 틀렸어요! 다시 해 봐요', restart: '앗, 틀린 색! 처음부터 다시',
+  boom: '찰칵! 틀린 줄이에요. 새 쥐덫으로 다시', time: '⏰ 시간 초과! 새 쥐덫으로 다시'};
+const BAD_EV = ['wall', 'door', 'fall', 'nofish', 'miss', 'restart', 'boom', 'time'];
+const LAST = 10, CLEAR = LAST + 1;   // 마지막 퍼즐 단계, 그다음은 탈출 성공 화면
+// 5단계: 같은 그림 찾기
+const PICS = ['🍎', '🎈', '🔔', '🎁', '🌵', '🍩', '🚗', '⚓', '🎸', '🌈', '🍄', '🦋', '☂️', '🧀', '🚀', '🐢', '🍉', '👑'];
+// 6단계: 생선 저울 (추 1·2·4·8kg 조합으로 5~15kg 어떤 무게든 맞출 수 있다)
+const WEIGHTS = [1, 2, 4, 8];
+// 8단계: 엇갈린 스위치
+const LAMPS = {r: ['🔴', '빨강'], u: ['🔵', '파랑'], y: ['🟡', '노랑'], g: ['🟢', '초록']};
+// 9단계: 불 끄기 (3x3). 누르면 자기 칸과 상하좌우가 바뀐다. 체크무늬로 누를 수 있는 사람이 나뉜다
+const NEAR = i => [i, i - 3, i + 3, i % 3 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1].filter(j => j >= 0 && j < 9);
+const ownerOf = i => ((Math.floor(i / 3) + i % 3) % 2 === 0) ? 'a' : 'b';
+// 10단계: 쥐덫 해제
+const WIRES = {r: ['#e5484d', '빨강'], u: ['#3e7bfa', '파랑'], y: ['#f5c518', '노랑'], w: ['#f4f4f4', '하양'], k: ['#2a2a2a', '검정']};
+const RULES = ['빨간 줄이 하나도 없으면 → <b>두 번째 줄</b>', '아니고, 마지막 줄이 하얀색이면 → <b>마지막 줄</b>',
+  '아니고, 파란 줄이 2개 이상이면 → <b>마지막 파란 줄</b>', '아니고, 노란 줄이 딱 1개면 → <b>노란 줄</b>', '모두 아니면 → <b>첫 번째 줄</b>'];
+function wireAnswer(w) {
+  if (!w.includes('r')) return 1;
+  if (w.at(-1) === 'w') return w.length - 1;
+  if (w.filter(x => x === 'u').length >= 2) return w.lastIndexOf('u');
+  if (w.filter(x => x === 'y').length === 1) return w.indexOf('y');
+  return 0;
+}
+const TRAP_MS = 60000;
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const other = r => r === 'a' ? 'b' : 'a';
 // Realtime Database는 배열을 객체로 돌려주거나 빈 배열을 지워버리므로 항상 배열로 맞춘다
@@ -190,6 +276,21 @@ function genMaze() {  // 매번 좌우 반전·문 색 바꾸기로 달라진다
   const sw = ch => swap ? ({R: 'U', U: 'R'}[ch] || ch) : ch;
   const map = MAZE.map(row => [...row].map(sw)).map(row => (flip ? row.reverse() : row).join(''));
   return {map, lever: swap ? 'R' : 'U'};  // 처음엔 두 번째 문 색이 열려 있어서 레버를 꼭 바꿔야 한다
+}
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const newTrap = round => ({round, w: Array.from({length: 3 + rnd(3)}, () => 'ruywk'[rnd(5)]), deadline: Date.now() + TRAP_MS});
+function genPuzzle(n) {  // 5~10단계 퍼즐 상태는 cur.p 한 곳에 둔다
+  if (n === 5) { const p = shuffle(PICS); return {round: 1, common: p[0], A: shuffle([p[0], ...p.slice(1, 6)]), B: shuffle([p[0], ...p.slice(6, 11)])}; }
+  if (n === 6) return {round: 1, w: 5 + rnd(11), on: [false, false, false, false]};
+  if (n === 7) { const t = Array(16).fill(false); shuffle([...Array(16).keys()]).slice(0, 6).forEach(i => t[i] = true); return {t, g: Array(16).fill(false)}; }
+  if (n === 8) return {seq: Array.from({length: 6}, () => 'ruyg'[rnd(4)]), i: 0};
+  if (n === 9) {
+    let b;
+    do { b = Array(9).fill(false); for (let i = 0; i < 9; i++) if (Math.random() < .5) NEAR(i).forEach(j => b[j] = !b[j]); } while (b.every(x => !x));
+    return {b, moves: 0};
+  }
+  if (n === 10) return newTrap(1);
 }
 function findCell(m, ch) { for (let r = 0; r < m.length; r++) { const c = m[r].indexOf(ch); if (c >= 0) return {r, c}; } }
 function setPath(o, path, v) {
@@ -263,7 +364,7 @@ let net, room = null, me = null, S = null, unsub = null, holding = false, connec
 const idStore = FIREBASE_CONFIG ? localStorage : sessionStorage; // 테스트 모드는 탭마다 다른 플레이어
 const myId = idStore.getItem('coop-id') || (() => { const v = 'p' + Math.random().toString(36).slice(2, 10); idStore.setItem('coop-id', v); return v; })();
 const app = document.getElementById('app');
-let lastPing = 0, lastFail = 0, lastEv = 0, shakeUntil = 0, syncTimer = null, lobbyMsg = '';
+let lastPing = 0, lastFail = 0, lastEv = 0, evUntil = 0, shakeUntil = 0, syncTimer = null, lobbyMsg = '';
 
 function newRoom() {
   return {stage: 0, code: genCode(), players: {a: {id: myId}},
@@ -277,7 +378,8 @@ function toStage(cur, n) {
     const g = genMaze();
     Object.assign(cur, {maze: g.map, lever: g.lever, pos: findCell(g.map, 'S'), fish: false, seen: {}, falls: 0, ev: {t: 'start', ts: Date.now()}});
   }
-  if (n === 5) cur.clearedAt = Date.now();
+  if (n >= 5 && n <= LAST) { cur.p = genPuzzle(n); cur.ev = {t: 'start', ts: Date.now()}; }
+  if (n === CLEAR) cur.clearedAt = Date.now();
   return cur;
 }
 const roleIn = s => s?.players?.a?.id === myId ? 'a' : s?.players?.b?.id === myId ? 'b' : null;
@@ -432,12 +534,82 @@ function pullLever() {
   navigator.vibrate?.(20);
 }
 
+// ----- 5~10단계 동작
+const evt = (cur, t) => { cur.ev = {t, ts: Date.now()}; };
+const missed = (cur, t = 'miss') => { cur.miss = (cur.miss || 0) + 1; evt(cur, t); };
+// stage 단계에서, who(없으면 누구나) 역할일 때만 fn(cur, p, r)을 실행하는 트랜잭션
+function act(stage, who, fn) {
+  net.transact(room, cur => {
+    const r = roleIn(cur);
+    if (cur.stage !== stage || !r || !cur.p || (who && r !== who)) return undefined;
+    return fn(cur, cur.p, r);
+  });
+}
+const nextRound = (cur, n, round) => { cur.p = {...genPuzzle(n), round}; evt(cur, 'good'); return cur; };
+
+function pickPic(sym) {  // 5단계: 둘 다 고르면 판정
+  act(5, null, (cur, p, r) => {
+    const pick = {...(p.pick || {}), [r]: sym};
+    if (!pick.a || !pick.b) { p.pick = pick; return cur; }
+    if (pick.a === p.common && pick.b === p.common) return p.round >= 3 ? toStage(cur, 6) : nextRound(cur, 5, p.round + 1);
+    p.pick = null; missed(cur); return cur;
+  });
+}
+function toggleWeight(i) {  // 6단계: 치즈가 추를 올리고 내린다
+  act(6, 'a', (cur, p) => { const on = arr(p.on); on[i] = !on[i]; p.on = on; return cur; });
+}
+const scaleSum = p => WEIGHTS.reduce((t, w, i) => t + (arr(p.on)[i] ? w : 0), 0);
+function confirmScale() {  // 6단계: 까망이가 균형을 확정
+  act(6, 'b', (cur, p) => {
+    if (scaleSum(p) !== p.w) { missed(cur); return cur; }
+    return p.round >= 2 ? toStage(cur, 7) : nextRound(cur, 6, p.round + 1);
+  });
+}
+function toggleCell(i) {  // 7단계: 까망이가 칸을 칠한다. 정답과 같아지면 통과
+  act(7, 'b', (cur, p) => {
+    const g = arr(p.g); g[i] = !g[i]; p.g = g;
+    return g.every((v, j) => !!v === !!arr(p.t)[j]) ? toStage(cur, 8) : cur;
+  });
+}
+function pressLamp(c) {  // 8단계: 짝수 번째는 치즈, 홀수 번째는 까망 차례
+  act(8, null, (cur, p, r) => {
+    if (r !== (p.i % 2 ? 'b' : 'a')) return undefined;
+    if (arr(p.seq)[p.i] !== c) { p.i = 0; missed(cur, 'restart'); return cur; }
+    p.i++; return p.i >= 6 ? toStage(cur, 9) : cur;
+  });
+}
+function tapLight(i) {  // 9단계: 자기 칸만 누를 수 있다. 다 꺼지면 통과
+  act(9, null, (cur, p, r) => {
+    if (ownerOf(i) !== r) return undefined;
+    const b = arr(p.b); NEAR(i).forEach(j => b[j] = !b[j]); p.b = b; p.moves = (p.moves || 0) + 1;
+    return b.every(x => !x) ? toStage(cur, 10) : cur;
+  });
+}
+function cutWire(i) {  // 10단계: 치즈가 전선을 자른다
+  act(10, 'a', (cur, p) => {
+    if (i !== wireAnswer(arr(p.w))) { cur.p = newTrap(p.round); missed(cur, 'boom'); return cur; }
+    if (p.round >= 2) return toStage(cur, CLEAR);
+    cur.p = newTrap(p.round + 1); evt(cur, 'good'); return cur;
+  });
+}
+let timedOut = 0;
+function trapTimeout() {  // 10단계: 시간이 지나면 새 쥐덫 (두 폰이 동시에 해도 한 번만 적용된다)
+  if (timedOut === S.p.deadline) return;
+  timedOut = S.p.deadline;
+  act(10, null, (cur, p) => { if (Date.now() < p.deadline) return undefined; cur.p = newTrap(p.round); missed(cur, 'time'); return cur; });
+}
+setInterval(() => {
+  if (!room || S?.stage !== 10 || !S.p) return;
+  if (Date.now() > S.p.deadline + 300) trapTimeout();
+  render();
+}, 500);
+
 function replay() {
   net.transact(room, cur => {
-    if (cur.stage !== 5) return undefined;
+    if (cur.stage !== CLEAR) return undefined;
     const {a, b} = cur.players;
     cur.players = {a: b, b: a};  // 역할 바꾸기
-    cur.code = genCode(); cur.fails = 0; cur.passed = {a: false, b: false};
+    cur.code = genCode(); cur.fails = 0; cur.miss = 0; cur.passed = {a: false, b: false};
     cur.startedAt = Date.now(); cur.clearedAt = 0;
     return toStage(cur, 1);
   });
@@ -512,14 +684,14 @@ function render() {
     setTimeout(render, 520);
   }
   if (S.ev && S.ev.ts > lastEv) {
-    lastEv = S.ev.ts;
-    if (['wall', 'door', 'fall', 'nofish'].includes(S.ev.t)) {
+    lastEv = S.ev.ts; evUntil = Date.now() + 3000; setTimeout(render, 3050);  // 알림 문구는 3초 동안만
+    if (BAD_EV.includes(S.ev.t)) {
       shakeUntil = Date.now() + 500; setTimeout(render, 520);
-      if (me === 'a') navigator.vibrate?.(S.ev.t === 'fall' ? [80, 40, 80] : 50);
-    }
+      if (S.stage !== 4 || me === 'a') navigator.vibrate?.(['fall', 'boom', 'time'].includes(S.ev.t) ? [80, 40, 80] : 50);
+    } else if (S.ev.t === 'good') navigator.vibrate?.(30);
   }
   checkSync();
-  paint(!S.stage ? waitingView() : S.stage === 5 ? clearView() : gameView());
+  paint(!S.stage ? waitingView() : S.stage === CLEAR ? clearView() : gameView());
 }
 
 function lobbyView() {
@@ -555,7 +727,7 @@ function waitingView() {
 
 function header() {
   const o = other(me), pid = S.players?.[o]?.id, on = pid && S.online?.[pid];
-  const steps = [1, 2, 3, 4].map(n => `<i class="${S.stage > n ? 'done' : S.stage === n ? 'now' : ''}"></i>`).join('');
+  const steps = Array.from({length: LAST}, (_, i) => i + 1).map(n => `<i class="${S.stage > n ? 'done' : S.stage === n ? 'now' : ''}"></i>`).join('');
   return `
   <header>
     <span class="chip">방 ${room}</span>
@@ -642,13 +814,14 @@ function gameView() {
     </div>`;
   }
   else if (st === 4) body = mazeView();
+  else if (VIEWS[st]) body = VIEWS[st]();
   return header() + body + emoteBar();
 }
 
 function mazeView() {
   const m = arr(S.maze), seen = S.seen || {}, lever = S.lever, pos = S.pos || {};
   const shake = Date.now() < shakeUntil ? 'shake' : '';
-  const msg = EV[S.ev?.t] || '';
+  const msg = evText();
   const cells = (reveal) => m.map((row, r) => [...row].map((ch, c) => {
     const here = pos.r === r && pos.c === c;
     const known = reveal ? ch : seen[`${r}-${c}`];
@@ -689,16 +862,95 @@ function mazeView() {
     </div>`;
 }
 
+const evText = () => Date.now() < evUntil ? (EV[S.ev?.t] || '') : '';
+// ----- 5~10단계 화면
+function card(n, title, k, html) {
+  const shake = Date.now() < shakeUntil ? 'shake' : '';
+  return `<div class="card ${shake}" data-k="s${n}${k}"><div class="stage-tag">${n}단계</div><h2>${title}</h2>${html}<div class="evmsg">${evText()}</div></div>`;
+}
+const rounds = (c, t) => `<div class="rounds" aria-label="${t}판 중 ${c}번째">${Array.from({length: t}, (_, i) => `<i class="${i < c - 1 ? 'done' : i === c - 1 ? 'now' : ''}"></i>`).join('')}</div>`;
+const VIEWS = {
+  5() {
+    const p = S.p, o = other(me), pick = p.pick || {}, mine = arr(me === 'a' ? p.A : p.B);
+    return card(5, '같은 그림 찾기', me, `
+      <p>내 그림 6개와 ${CATS[o].name}의 그림 6개 중 <b>똑같은 그림은 딱 하나</b>예요. 말로 설명해서 찾아내고 <b>둘 다</b> 그 그림을 누르세요.</p>
+      ${rounds(p.round, 3)}
+      <div class="pics">${mine.map(x => `<button class="pic ${pick[me] === x ? 'sel' : ''}" data-act="pic" data-s="${x}">${x}</button>`).join('')}</div>
+      <p class="center mute small">${CATS[o].name}: ${pick[o] ? '골랐어요' : '고르는 중…'}</p>`);
+  },
+  6() {
+    const p = S.p, on = arr(p.on), sum = scaleSum(p);
+    if (me === 'a') return card(6, '생선 저울', 'a', `
+      <p>저울은 <b>까망이만</b> 볼 수 있어요. 까망이 말을 듣고 추를 올리고 내려서 <b>생선과 무게를 똑같이</b> 맞추세요.</p>
+      ${rounds(p.round, 2)}
+      <div class="weights">${WEIGHTS.map((w, i) => `<button class="weight ${on[i] ? 'on' : ''}" data-act="weight" data-i="${i}" aria-pressed="${!!on[i]}"><span>🧱</span>${w}kg</button>`).join('')}</div>
+      <p class="center">올린 추: <b>${sum}kg</b></p>`);
+    const tilt = Math.sign(sum - p.w);
+    return card(6, '생선 저울', 'b', `
+      <p>추는 <b>치즈만</b> 만질 수 있어요. 저울을 보고 "더 무겁게!" "더 가볍게!" 알려주고, 딱 맞으면 확정을 누르세요.</p>
+      ${rounds(p.round, 2)}
+      <div class="scale" data-tilt="${tilt}"><div class="post"></div>
+        <div class="beam" style="transform:rotate(${tilt * 13}deg)"><span class="pan">🐟</span><span class="pan">${sum ? '🧱' : ''}</span></div></div>
+      <p class="tilt ${tilt ? '' : 'ok'}">${tilt < 0 ? '생선 쪽이 무거워요' : tilt > 0 ? '추 쪽이 무거워요' : '⚖️ 균형!'}</p>
+      <button class="btn primary" data-act="confirm">⚖️ 균형 확정</button>`);
+  },
+  7() {
+    const p = S.p, t = arr(p.t), g = arr(p.g);
+    if (me === 'b') return card(7, '거꾸로 그림', 'b', `
+      <p>정답 그림은 <b>치즈만</b> 볼 수 있어요. 치즈가 알려주는 칸을 눌러 똑같이 칠하세요. 다 맞으면 저절로 통과해요.</p>
+      <div class="draw">${g.map((v, i) => `<button class="px ${v ? 'on' : ''}" data-act="cell" data-i="${i}" aria-label="${Math.floor(i / 4) + 1}줄 ${i % 4 + 1}칸"></button>`).join('')}</div>`);
+    const order = [...Array(16).keys()].reverse();  // 마주 앉아 있어서 치즈 화면은 180도 돌아가 보인다
+    return card(7, '거꾸로 그림', 'a', `
+      <p>까망이가 그리는 그림을 <b>노란 테두리 칸</b>과 똑같이 만들어 주세요. <b>조심!</b> 마주 앉아 있어서 내 화면은 까망이 화면과 <b>위아래·좌우가 뒤집혀</b> 보여요.</p>
+      <div class="draw">${order.map(i => `<div class="px ${t[i] ? 't' : ''} ${g[i] ? 'on' : ''}" data-i="${i}"></div>`).join('')}</div>
+      <p class="center mute small">노란 테두리 = 정답 · 파란 칸 = 까망이가 칠한 칸 · 초록 = 맞게 칠함</p>`);
+  },
+  8() {
+    const p = S.p, seq = arr(p.seq), turn = p.i % 2 ? 'b' : 'a', mine = turn === me;
+    const slots = seq.map((c, i) => {
+      const who = i % 2 ? 'b' : 'a';
+      const show = i < p.i || who !== me;   // 내 차례의 정답은 상대 화면에만 보인다
+      return `<div class="${i < p.i ? 'done' : i === p.i ? 'now' : ''}" ${who !== me ? `data-c="${c}"` : ''}>${show ? LAMPS[c][0] : '❓'}<small>${CATS[who].name}</small></div>`;
+    }).join('');
+    return card(8, '엇갈린 스위치', me, `
+      <p>둘이 <b>번갈아</b> 색 버튼을 6번 눌러야 해요. 그런데 <b>내가 누를 색은 상대 화면에만</b> 보여요! 서로 알려 주세요. 틀리면 처음부터예요.</p>
+      <div class="seq">${slots}</div>
+      <p class="turn" style="color:${CATS[turn].color}">지금 차례: ${CATS[turn].emoji} ${CATS[turn].name}${mine ? ' (나)' : ''}</p>
+      <div class="lamps">${Object.entries(LAMPS).map(([c, [e, n]]) => `<button data-act="lamp" data-c="${c}" ${mine ? '' : 'disabled'}>${e}<small>${n}</small></button>`).join('')}</div>`);
+  },
+  9() {
+    const p = S.p, b = arr(p.b);
+    return card(9, '불 끄기', me, `
+      <p>전구를 누르면 그 칸과 <b>위아래·양옆 칸</b>이 함께 켜지거나 꺼져요. <b>모든 불을 끄세요.</b> 단, 내 색 테두리 칸만 누를 수 있어요.</p>
+      <div class="lights">${b.map((v, i) => { const o = ownerOf(i);
+        return `<button class="light own-${o} ${v ? 'on' : ''}" data-act="light" data-i="${i}" ${o === me ? '' : 'disabled'} aria-label="${v ? '켜진' : '꺼진'} 전구, ${CATS[o].name} 칸"><small>${CATS[o].emoji}</small></button>`; }).join('')}</div>
+      <p class="center mute small">나: <b style="color:${CATS[me].color}">${CATS[me].name} 색 테두리</b> · 누른 횟수 ${p.moves || 0}</p>`);
+  },
+  10() {
+    const p = S.p, w = arr(p.w), sec = Math.max(0, Math.ceil((p.deadline - Date.now()) / 1000));
+    const timer = `<div class="timer ${sec <= 10 ? 'low' : ''}">⏱ ${sec}초</div>`;
+    if (me === 'a') return card(10, '쥐덫 해제', 'a', `
+      <p>쥐덫을 풀어야 해요! 어느 줄을 자를지는 <b>까망이의 규칙서</b>에 있어요. 전선 색을 위에서부터 알려 주고, 까망이가 말한 줄을 자르세요.</p>
+      ${timer}${rounds(p.round, 2)}
+      <div class="wires">${w.map((c, i) => `<button class="wire" data-act="cut" data-i="${i}" data-c="${c}" aria-label="${i + 1}번 ${WIRES[c][1]} 줄 자르기"><b>${i + 1}</b><span style="background:${WIRES[c][0]}"></span><small>✂️ 자르기</small></button>`).join('')}</div>`);
+    return card(10, '쥐덫 해제', 'b', `
+      <p>쥐덫은 <b>치즈 화면에만</b> 보여요. 치즈에게 전선 색을 물어보고, 규칙을 <b>위에서부터 차례로</b>확인해서 자를 줄을 알려 주세요.</p>
+      ${timer}${rounds(p.round, 2)}
+      <ol class="rules">${RULES.map(x => `<li>${x}</li>`).join('')}</ol>
+      <p class="center mute small">줄 번호는 치즈 화면 위에서부터 1, 2, 3… (전선은 3~5개)</p>`);
+  },
+};
+
 function clearView() {
   const sec = Math.max(0, Math.round(((S.clearedAt || Date.now()) - (S.startedAt || Date.now())) / 1000));
   const t = `${Math.floor(sec / 60)}분 ${sec % 60}초`;
   return header() + `
   <div class="card center" data-k="clear">
     <div class="party"><span>🐈</span><span>🐈‍⬛</span></div>
-    <h2>탈출 성공!</h2>
+    <h2>10단계 모두 탈출 성공!</h2>
     <p>걸린 시간 <b>${t}</b></p>
-    <p class="mute">틀린 암호 ${S.fails || 0}번 · 구덩이 ${S.falls || 0}번</p>
-    <p class="mute small">다시 하면 역할이 바뀌고 암호와 창고 지도도 새로 정해져요.</p>
+    <p class="mute">틀린 암호 ${S.fails || 0}번 · 구덩이 ${S.falls || 0}번 · 그 밖의 실수 ${S.miss || 0}번</p>
+    <p class="mute small">다시 하면 역할이 바뀌고 퍼즐도 모두 새로 정해져요.</p>
     <p><button class="btn primary" data-act="replay">🔁 역할 바꿔서 한 번 더</button></p>
     <button class="btn ghost" data-act="leave">처음으로</button>
   </div>` + emoteBar();
@@ -719,6 +971,13 @@ app.addEventListener('click', e => {
   else if (act === 'replay') replay();
   else if (act === 'move') { const [dr, dc] = b.dataset.d.split(',').map(Number); move(dr, dc); }
   else if (act === 'lever') pullLever();
+  else if (act === 'pic') pickPic(b.dataset.s);
+  else if (act === 'weight') toggleWeight(+b.dataset.i);
+  else if (act === 'confirm') confirmScale();
+  else if (act === 'cell') toggleCell(+b.dataset.i);
+  else if (act === 'lamp') pressLamp(b.dataset.c);
+  else if (act === 'light') tapLight(+b.dataset.i);
+  else if (act === 'cut') cutWire(+b.dataset.i);
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('.emotes [data-act=ping]'); if (b) sendPing(b.dataset.t);
