@@ -1,6 +1,12 @@
 {
   "hosting": {
     "public": "coop",
-    "ignore": ["firebase.json", "**/.*", "**/README.md"]
+    "ignore": ["firebase.json", "**/.*", "**/README.md"],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+    ]
   }
 }
