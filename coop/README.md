@@ -54,7 +54,7 @@ python3 -m http.server 8000
 > `apiKey`는 비밀번호가 아니라 공개돼도 되는 값이에요. 데이터 접근은 위 보안 규칙으로 제한됩니다.
 
 ### 3. 인터넷에 올리기
-휴대폰에서 열려면 파일을 웹에 올려야 합니다. 가장 간단한 방법은 Firebase Hosting이에요.
+휴대폰에서 열려면 파일을 웹에 올려야 합니다. 아래 **자동 배포 설정**을 해 두면 이 과정이 자동으로 됩니다. 직접 올리려면 Firebase Hosting을 쓰세요.
 
 ```bash
 npm install -g firebase-tools
@@ -64,6 +64,20 @@ firebase deploy
 ```
 
 배포 후 나오는 `https://프로젝트이름.web.app` 주소를 휴대폰으로 열면 됩니다.
+
+## 자동 배포 설정 (한 번만)
+
+저장소에 `coop/` 폴더가 바뀐 채로 푸시되면 GitHub Actions가 자동으로 `firebase deploy`를 실행합니다. 처음에 비밀키 하나만 등록하면 돼요.
+
+1. **Firebase 콘솔** → ⚙️ **프로젝트 설정** → **서비스 계정** 탭 → **새 비공개 키 생성** → **키 생성**
+   - `ssang2-firebase-adminsdk-....json` 파일이 내려받아져요.
+2. 그 파일을 메모장(Mac은 텍스트 편집기)으로 열고 **내용 전체**를 복사합니다.
+3. **GitHub 저장소** → **Settings** → 왼쪽 **Secrets and variables** → **Actions** → **New repository secret**
+   - Name: `FIREBASE_SERVICE_ACCOUNT`
+   - Secret: 복사한 내용 전체 붙여넣기 → **Add secret**
+4. 저장소 **Actions** 탭 → **Firebase 자동 배포** → **Run workflow**를 누르면 바로 한 번 배포됩니다.
+
+> 이 키는 Firebase 프로젝트 관리 권한이 있는 진짜 비밀키예요. GitHub Secrets 말고는 어디에도 붙여넣지 말고, 등록한 뒤 내려받은 파일은 지우세요.
 
 ## 구조 메모
 

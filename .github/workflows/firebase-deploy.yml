@@ -1,0 +1,40 @@
+# coop/ 폴더가 바뀐 채로 푸시되면 Firebase Hosting(ssang2.web.app)에 자동으로 배포한다.
+# 필요한 것: 저장소 Settings → Secrets and variables → Actions 에
+#           FIREBASE_SERVICE_ACCOUNT (Firebase 서비스 계정 비공개 키 JSON 전체) 등록
+name: Firebase 자동 배포
+
+on:
+  push:
+    branches: [main, ccr-c85c36b1-r772j1]
+    paths:
+      - 'coop/**'
+      - 'firebase.json'
+      - '.firebaserc'
+      - '.github/workflows/firebase-deploy.yml'
+  workflow_dispatch:   # Actions 탭에서 "Run workflow" 버튼으로 직접 배포
+
+concurrency:
+  group: firebase-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - name: 비밀키 확인
+        if: env.HAS_KEY != 'true'
+        run: echo "::warning::FIREBASE_SERVICE_ACCOUNT 비밀키가 아직 없어서 배포를 건너뜁니다. coop/README.md의 '자동 배포 설정'을 보세요."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+
+      - name: Firebase Hosting에 배포
+        if: env.HAS_KEY == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ssang2
+          channelId: live

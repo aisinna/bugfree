@@ -1,0 +1,6 @@
+{
+  "hosting": {
+    "public": "coop",
+    "ignore": ["firebase.json", "**/.*", "**/README.md"]
+  }
+}
