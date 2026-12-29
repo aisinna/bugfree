@@ -165,7 +165,11 @@ function setPath(o, path, v) {
 
 // ---------------------------------------------------------------------
 //  네트워크 계층: 같은 인터페이스로 Firebase / 로컬(테스트) 두 가지 구현
-//  transact(code, fn, create): fn이 undefined를 돌려주면 취소
+//  방 데이터는 두 칸으로 나눈다.
+//    rooms/{코드}/game  : 단계·암호·역할처럼 트랜잭션으로만 바꾸는 진행 데이터
+//    rooms/{코드}/hold, online, ping : 자주 바뀌는 값 (일반 쓰기)
+//  Firebase는 트랜잭션 중인 위치에 일반 쓰기가 들어오면 트랜잭션을 취소하므로 둘을 섞지 않는다.
+//  transact(code, fn, create): game 칸을 고친다. fn이 undefined를 돌려주면 취소
 // ---------------------------------------------------------------------
 async function makeFirebaseNet(cfg) {
   const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
@@ -178,7 +182,7 @@ async function makeFirebaseNet(cfg) {
     kind: 'firebase',
     async transact(c, fn, create = false) {
       // 로컬 캐시가 비어 있으면 첫 호출이 null로 오므로, 그때는 null을 돌려 서버 값으로 다시 호출되게 한다
-      const res = await D.runTransaction(ref(c), cur => (cur === null && !create) ? null : fn(cur), {applyLocally: true});
+      const res = await D.runTransaction(ref(c, 'game'), cur => (cur === null && !create) ? null : fn(cur), {applyLocally: true});
       return {committed: res.committed, value: res.snapshot.val()};
     },
     update: (c, patch) => D.update(ref(c), patch),
@@ -203,11 +207,11 @@ function makeLocalNet() {
   return {
     kind: 'local',
     async transact(c, fn, create = false) {
-      const cur = read(c);
+      const roomData = read(c), cur = roomData?.game ?? null;
       if (cur === null && !create) return {committed: false, value: null};
       const next = fn(cur);
       if (next === undefined || next === null) return {committed: false, value: cur};
-      write(c, next); return {committed: true, value: next};
+      write(c, {...(roomData || {}), game: next}); return {committed: true, value: next};
     },
     async update(c, patch) { const s = read(c); if (!s) return; for (const p in patch) setPath(s, p, patch[p]); write(c, s); },
     subscribe(c, cb) { subs.set(c, cb); fire(c); return () => subs.delete(c); },
@@ -227,11 +231,13 @@ const app = document.getElementById('app');
 let lastPing = 0, lastFail = 0, shakeUntil = 0, syncTimer = null, lobbyMsg = '';
 
 function newRoom() {
-  return {stage: 0, code: genCode(), players: {a: {id: myId}}, online: {[myId]: true},
-    hold: {a: false, b: false}, passed: {a: false, b: false}, input: [], fails: 0, startedAt: 0, clearedAt: 0};
+  return {stage: 0, code: genCode(), players: {a: {id: myId}},
+    passed: {a: false, b: false}, input: [], fails: 0, startedAt: 0, clearedAt: 0};
 }
 function toStage(cur, n) {
-  cur.stage = n; cur.hold = {a: false, b: false}; cur.input = [];
+  // 누르기 상태(hold)는 건드리지 않는다: 손을 떼면 각자 꺼지고, 여기서 지우면
+  // 상대가 막 누른 발판을 서버가 늦게 처리한 단계 전환이 덮어써 버린다
+  cur.stage = n; cur.input = [];
   if (n === 4) cur.clearedAt = Date.now();
   return cur;
 }
@@ -272,7 +278,7 @@ function enter(code) {
   room = code; me = null; lastPing = Date.now(); lastFail = Date.now();
   history.replaceState(null, '', '?room=' + code);
   unsub?.();
-  unsub = net.subscribe(code, s => { S = s; render(); });
+  unsub = net.subscribe(code, s => { S = s?.game ? {...s.game, hold: s.hold || {}, online: s.online || {}, ping: s.ping} : null; render(); });
   if (!connectedHooked) { connectedHooked = true; net.onConnected(() => room && me && presence()); }
 }
 
@@ -324,7 +330,7 @@ function checkSync() {
     syncTimer = setTimeout(() => {
       syncTimer = null;
       if (S?.stage === 1 && S.hold?.a && S.hold?.b)
-        net.transact(room, cur => (cur.stage === 1 && cur.hold?.a && cur.hold?.b) ? toStage(cur, 2) : undefined);
+        net.transact(room, cur => cur.stage === 1 ? toStage(cur, 2) : undefined);
     }, 1500);
   } else if (!both && syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
 }
@@ -350,9 +356,10 @@ function eraseSym() {
 
 // 3단계: 상대가 발판을 누르고 있을 때만 내 철문 통과 가능 (까망이 먼저, 그다음 치즈)
 function passGate() {
+  if (!S?.hold?.[other(me)]) return;
   net.transact(room, cur => {
     const r = roleIn(cur);
-    if (cur.stage !== 3 || !r || !cur.hold?.[other(r)] || cur.passed?.[r]) return undefined;
+    if (cur.stage !== 3 || !r || cur.passed?.[r]) return undefined;
     if (r === 'a' && !cur.passed?.b) return undefined;
     cur.passed = {...cur.passed, [r]: true};
     return (cur.passed.a && cur.passed.b) ? toStage(cur, 4) : cur;
